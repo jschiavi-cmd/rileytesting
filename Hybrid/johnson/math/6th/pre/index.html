@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6th Grade Math - Pre-Assessment</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-title { font-weight: 600; font-size: 16px; }
+    .header-student { font-size: 14px; opacity: 0.9; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    
+    .save-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .save-btn:hover { background: rgba(255,255,255,0.3); }
+    .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .save-status {
+      font-size: 12px;
+      color: rgba(255,255,255,0.9);
+      min-width: 80px;
+    }
+    
+    .timer {
+      background: rgba(255,255,255,0.2);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 18px;
+      font-family: monospace;
+      display: none;
+    }
+    
+    .progress-container { background: #e2e8f0; height: 4px; }
+    .progress-bar { height: 100%; background: #10b981; transition: width 0.3s; }
+    
+    .main { max-width: 800px; margin: 0 auto; padding: 24px; }
+    
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 24px;
+    }
+    
+    .part-header {
+      background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    
+    .standard {
+      display: inline-block;
+      background: #ede9fe;
+      color: #5b21b6;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    .q-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    
+    .q-box p { margin-bottom: 12px; line-height: 1.6; }
+    .q-box p:last-child { margin-bottom: 0; }
+    
+    .answer-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    
+    .answer-input {
+      width: 120px;
+      padding: 12px 16px;
+      font-size: 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+    }
+    
+    .answer-input:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.2);
+    }
+    
+    .answer-input.wide { width: 200px; text-align: left; }
+    
+    .answer-label { color: #64748b; font-size: 14px; }
+    
+    .work-note {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #92400e;
+    }
+    
+    .recipe-box {
+      background: #faf5ff;
+      border: 2px solid #c4b5fd;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    
+    .recipe-title {
+      font-weight: 700;
+      color: #5b21b6;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+    
+    .recipe-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+      font-size: 15px;
+    }
+    
+    .graph-container {
+      text-align: center;
+      margin: 20px 0;
+      position: relative;
+    }
+    
+    .graph-container img {
+      max-width: 100%;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    .graph-zoom-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(124, 58, 237, 0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .graph-zoom-btn:hover { background: #7c3aed; }
+    
+    .graph-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .graph-modal.active { display: flex; }
+    
+    .graph-modal img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 8px;
+    }
+    
+    .graph-modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #e2e8f0;
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-back { background: #f1f5f9; color: #475569; }
+    .btn-back:hover { background: #e2e8f0; }
+    .btn-next { background: #8b5cf6; color: white; }
+    .btn-next:hover { background: #7c3aed; }
+    .btn-submit { background: #10b981; color: white; }
+    .btn-submit:hover { background: #059669; }
+    
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    
+    .review-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    
+    .review-item.empty { border-color: #fecaca; background: #fef2f2; }
+    .review-item.filled { border-color: #bbf7d0; background: #f0fdf4; }
+    .review-q { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+    .review-a { font-weight: 600; font-size: 16px; }
+    .review-a.empty { color: #dc2626; }
+    
+    .anticheat-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(220, 38, 38, 0.95);
+      color: white;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 9999;
+      text-align: center;
+      padding: 20px;
+      cursor: pointer;
+    }
+    
+    .anticheat-overlay.active { display: flex; }
+    .warning-icon { font-size: 80px; margin-bottom: 24px; }
+    .anticheat-overlay h2 { font-size: 32px; margin-bottom: 16px; }
+    .anticheat-overlay p { font-size: 18px; opacity: 0.9; }
+    
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    
+    .overlay.active { display: flex; }
+    
+    .overlay-content {
+      background: white;
+      padding: 48px;
+      border-radius: 24px;
+      text-align: center;
+      max-width: 400px;
+    }
+    
+    .overlay-content .icon { font-size: 64px; margin-bottom: 16px; }
+    .overlay-content h2 { margin-bottom: 12px; color: #1e293b; }
+    .overlay-content p { color: #64748b; margin-bottom: 8px; }
+    
+    .spinner-small {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #8b5cf6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <div>
+        <div class="header-title">6th Grade Math • Pre-Assessment</div>
+        <div class="header-student" id="studentInfo">Loading...</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="save-btn" id="saveBtn" onclick="manualSave()">💾 Save Progress</button>
+      <span class="save-status" id="saveStatus"></span>
+    </div>
+  </div>
+  
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+  </div>
+  
+  <div class="main">
+    <!-- Page 0: Instructions -->
+    <div class="page active" id="page0">
+      <div class="card">
+        <div class="part-header">📋 Instructions</div>
+        
+        <div class="q-box">
+          <p><strong>Welcome to the 6th Grade Math Performance Task!</strong></p>
+          <p>This assessment has <strong>3 parts</strong> about Linda's truffle-making business.</p>
+          <p>You will need to show your work on paper. Your teacher will collect it when you finish.</p>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Scoring:</strong></p>
+          <ul style="margin-left: 24px; line-height: 2;">
+            <li><strong>6 points</strong> — Correct answers</li>
+            <li><strong>12 points</strong> — Showing your mathematical thinking on paper</li>
+            <li><strong>2 points</strong> — Effort and perseverance</li>
+          </ul>
+          <p style="margin-top: 12px;"><strong>Total: 20 points</strong></p>
+        </div>
+        
+        <div class="work-note">
+          <strong>Important:</strong> You are NOT permitted to use a calculator. You may use a multiplication chart if needed.
+        </div>
+        
+        <div class="nav-btns">
+          <div></div>
+          <button class="btn btn-next" onclick="nextPage()">Begin Assessment →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page 1: Part One - Linda's Dark Chocolate Truffles -->
+    <div class="page" id="page1">
+      <div class="card">
+        <div class="part-header">Part One — Linda's Dark Chocolate Truffles</div>
+        <span class="standard">Standard 6.NS.B.3 & 6.RP.A.3</span>
+        
+        <div class="q-box">
+          <p>Linda makes chocolate truffles.</p>
+          <div class="recipe-box">
+            <div class="recipe-title">Recipe for 20 dark chocolate truffles:</div>
+            <div class="recipe-item">• 1 cup cream</div>
+            <div class="recipe-item">• 2 cups dark chocolate</div>
+          </div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Questions 1-2:</strong> Complete the recipe for <strong>65 dark truffles</strong>.</p>
+          <p>Record your answers as decimal numbers.</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q1" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups cream</span>
+          </div>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q2" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups dark chocolate</span>
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong>.</div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 3:</strong> One day, Linda has <strong>7.5 cups of dark chocolate</strong> and plenty of cream.</p>
+          <p>How many truffles can she make using all of the dark chocolate?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q3" placeholder="?" autocomplete="off">
+            <span class="answer-label">truffles</span>
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong>.</div>
+        </div>
+        
+        <div class="nav-btns">
+          <button class="btn btn-back" onclick="prevPage()">← Back</button>
+          <button class="btn btn-next" onclick="nextPage()">Next →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page 2: Part Two - Super Truffles with Graph -->
+    <div class="page" id="page2">
+      <div class="card">
+        <div class="part-header">Part Two — Super Truffles</div>
+        <span class="standard">Standard 6.EE.C.9</span>
+        
+        <div class="q-box">
+          <p>The recipe for <strong>Super Truffles</strong> is different. The graph shows how much cream and chocolate to use.</p>
+          <div class="graph-container">
+            <img src="../graph.svg" alt="Graph showing relationship between cream and chocolate for Super Truffles" style="max-height: 300px;" onclick="openGraphModal()">
+            <button class="graph-zoom-btn" onclick="openGraphModal()" title="Click to enlarge">🔍</button>
+          </div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 4:</strong> How many cups of chocolate does Linda need for <strong>two cups of cream</strong>?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q4" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups of chocolate</span>
+          </div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 5:</strong> How much cream does she need for <strong>15 cups of chocolate</strong>?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q5" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups of cream</span>
+          </div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 6:</strong> Write an equation that Linda can use to figure out how many cups of chocolate (c) she needs for any number of cups of cream (m) when making super truffles.</p>
+          <div class="answer-row">
+            <span class="answer-label">c = </span>
+            <input type="text" class="answer-input wide" id="q6" placeholder="?" autocomplete="off">
+          </div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 7:</strong> How many cups of chocolate would Linda need if she had <strong>18 cups of cream</strong>?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q7" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups of chocolate</span>
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong>.</div>
+        </div>
+        
+        <div class="nav-btns">
+          <button class="btn btn-back" onclick="prevPage()">← Back</button>
+          <button class="btn btn-next" onclick="nextPage()">Next →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page 3: Part Three - Hank's Recipe -->
+    <div class="page" id="page3">
+      <div class="card">
+        <div class="part-header">Part Three — Hank's Recipe</div>
+        <span class="standard">Standard 6.NS.B.3</span>
+        
+        <div class="q-box">
+          <p>Hank wants to design a truffle recipe that, for every one cup of cream, uses <strong>more chocolate than Linda's recipe</strong> but <strong>less than Super Truffles</strong>.</p>
+          <p style="margin-top: 12px; padding: 12px; background: #f0fdf4; border-radius: 8px;">
+            <strong>Remember:</strong><br>
+            • Linda's recipe uses 2 cups chocolate for 1 cup cream<br>
+            • Super Truffles uses 2.5 cups chocolate for 1 cup cream
+          </p>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 8:</strong> How much chocolate should Hank use with <strong>one cup of cream</strong>?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q8" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups of chocolate</span>
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong> to explain your thinking.</div>
+        </div>
+        
+        <div class="nav-btns">
+          <button class="btn btn-back" onclick="prevPage()">← Back</button>
+          <button class="btn btn-next" onclick="nextPage()">Review Answers →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page 4: Review -->
+    <div class="page" id="page4">
+      <div class="card">
+        <div class="part-header">📝 Review Your Answers</div>
+        
+        <p style="margin-bottom: 16px; color: #64748b;">Check your answers before submitting. You can go back to change them.</p>
+        
+        <div class="review-grid" id="reviewGrid"></div>
+        
+        <div class="work-note" style="margin-top: 24px;">
+          <strong>Remember:</strong> Make sure your name is on your paper and you showed all your work!
+        </div>
+        
+        <div class="nav-btns">
+          <button class="btn btn-back" onclick="prevPage()">← Go Back</button>
+          <button class="btn btn-submit" onclick="submitAssessment()">Submit Assessment ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Anti-cheat Overlay -->
+  <div class="anticheat-overlay" id="anticheatOverlay">
+    <div class="warning-icon">⚠️</div>
+    <h2>Return to Your Test!</h2>
+    <p>Your teacher can see when you leave the test.</p>
+  </div>
+  
+  <div class="overlay" id="submittingOverlay">
+    <div class="overlay-content">
+      <div class="spinner-small"></div>
+      <h2>Submitting...</h2>
+      <p>Please wait while we save your answers.</p>
+    </div>
+  </div>
+  
+  <div class="overlay" id="successOverlay">
+    <div class="overlay-content">
+      <div class="icon">✅</div>
+      <h2>Success!</h2>
+      <p>Your assessment has been submitted.</p>
+      <p style="font-weight: 600;">Please give your paper to your teacher.</p>
+    </div>
+  </div>
+  
+  <div class="overlay" id="alreadySubmittedOverlay">
+    <div class="overlay-content">
+      <div class="icon">⚠️</div>
+      <h2>Already Submitted</h2>
+      <p>You have already completed this assessment.</p>
+      <p style="font-weight: 600;">If you need to retake it, ask your teacher to reset it for you.</p>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      WEBHOOK_URL: sessionStorage.getItem('webhookUrl') || 'https://script.google.com/macros/s/AKfycbwgbkDMLWpZf8xT2am8cl1bCdNLC6zGjHdpioTajnKIaGYplR6-DdpkDDI8-J5Cn8jqDA/exec',
+      GRADE: '6',
+      VERSION: 'PRE'
+    };
+    
+    const TOTAL_PAGES = 5;
+    let currentPage = 0;
+    let startTime = Date.now();
+    let focusLostCount = 0;
+    let student = null;
+    let testSubmitted = false;
+    let timerInterval = null;
+    
+    document.addEventListener('DOMContentLoaded', async () => {
+      const studentData = sessionStorage.getItem('currentStudent');
+      if (!studentData) {
+        alert('Error: No student information found. Please sign in again.');
+        window.location.href = '../..';
+        return;
+      }
+      
+      student = JSON.parse(studentData);
+      document.getElementById('studentInfo').textContent = 
+        `${student.firstName} ${student.lastName} • ${student.teacher}`;
+      
+      await checkExistingSubmission();
+      
+      updateTimer();
+      timerInterval = setInterval(updateTimer, 1000);
+      
+      // Anti-cheat: track when student leaves the tab
+      document.addEventListener('visibilitychange', () => {
+        if (testSubmitted) {
+          document.getElementById('anticheatOverlay').classList.remove('active');
+          return;
+        }
+        if (document.hidden) {
+          focusLostCount++;
+          document.getElementById('anticheatOverlay').classList.add('active');
+        }
+      });
+      
+      window.addEventListener('blur', () => {
+        if (!testSubmitted) {
+          focusLostCount++;
+          document.getElementById('anticheatOverlay').classList.add('active');
+        }
+      });
+      
+      window.addEventListener('focus', () => {
+        document.getElementById('anticheatOverlay').classList.remove('active');
+      });
+      
+      // Click overlay to dismiss
+      document.getElementById('anticheatOverlay').addEventListener('click', () => {
+        document.getElementById('anticheatOverlay').classList.remove('active');
+      });
+      
+      // Warn before leaving
+      window.onbeforeunload = () => testSubmitted ? null : 'Are you sure you want to leave?';
+      
+      // Auto-save draft every 30 seconds
+      setInterval(saveDraft, 30000);
+    });
+    
+    async function checkExistingSubmission() {
+      try {
+        const response = await fetch(`${CONFIG.WEBHOOK_URL}?action=getStudentStatus&studentId=${student.studentId}&grade=${CONFIG.GRADE}&version=${CONFIG.VERSION}`);
+        const data = await response.json();
+        
+        console.log('Student status:', data);
+        
+        if (data.status === 'Submitted' || data.status === 'Graded') {
+          // Already submitted - block retake completely
+          testSubmitted = true;
+          window.onbeforeunload = null;
+          document.body.innerHTML = `
+            <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%); padding: 20px;">
+              <div style="background: white; border-radius: 24px; padding: 48px; max-width: 400px; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.3);">
+                <div style="font-size: 64px; margin-bottom: 16px;">✅</div>
+                <h2 style="color: #7c3aed; margin-bottom: 8px; font-family: sans-serif;">Already Submitted</h2>
+                <p style="color: #64748b; font-family: sans-serif;">You have already submitted this assessment.</p>
+                <p style="color: #64748b; margin-top: 16px; font-family: sans-serif;">If you need to retake it, please ask your teacher.</p>
+              </div>
+            </div>
+          `;
+          return;
+        }
+        
+        // Mark as In Progress (for draft tracking)
+        try {
+          await fetch(CONFIG.WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'startAssessment',
+              studentId: student.studentId,
+              firstName: student.firstName,
+              lastName: student.lastName,
+              teacher: student.teacher,
+              grade: CONFIG.GRADE,
+              version: CONFIG.VERSION
+            })
+          });
+        } catch (e) { console.log('Could not mark as in progress'); }
+        
+        // Load draft answers if they exist
+        if (data.answers && Array.isArray(data.answers)) {
+          for (let i = 0; i < data.answers.length; i++) {
+            const input = document.getElementById(`q${i + 1}`);
+            if (input && data.answers[i]) {
+              input.value = data.answers[i];
+            }
+          }
+        }
+      } catch (e) {
+        console.log('Check submission error:', e);
+      }
+    }
+    
+    async function saveDraft(showStatus = false) {
+      if (!student) return;
+      
+      const statusEl = document.getElementById('saveStatus');
+      const saveBtn = document.getElementById('saveBtn');
+      
+      if (showStatus) {
+        statusEl.textContent = 'Saving...';
+        saveBtn.disabled = true;
+      }
+      
+      const answers = getAnswers();
+      
+      // Save to sessionStorage as backup
+      sessionStorage.setItem('assessmentDraft', JSON.stringify({
+        studentId: student.studentId,
+        version: CONFIG.VERSION,
+        answers: answers,
+        savedAt: new Date().toISOString()
+      }));
+      
+      // Save to Google Sheets
+      const data = {
+        action: 'saveDraft',
+        studentId: student.studentId,
+        firstName: student.firstName,
+        lastName: student.lastName,
+        teacher: student.teacher,
+        grade: CONFIG.GRADE,
+        version: CONFIG.VERSION,
+        timeElapsed: getElapsedSeconds(),
+        focusLost: focusLostCount,
+        answers: answers
+      };
+      
+      try {
+        await fetch(CONFIG.WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        console.log('Draft saved');
+        if (showStatus) {
+          statusEl.textContent = '✓ Saved!';
+          setTimeout(() => { statusEl.textContent = ''; }, 3000);
+        }
+      } catch (e) {
+        console.error('Draft save failed:', e);
+        if (showStatus) {
+          statusEl.textContent = 'Save failed';
+          setTimeout(() => { statusEl.textContent = ''; }, 3000);
+        }
+      } finally {
+        if (showStatus) saveBtn.disabled = false;
+      }
+    }
+    
+    function manualSave() {
+      saveDraft(true);
+    }
+    
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const mins = Math.floor(elapsed / 60);
+      const secs = elapsed % 60;
+      document.getElementById('timer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    function getElapsedSeconds() {
+      return Math.floor((Date.now() - startTime) / 1000);
+    }
+    
+    // Auto-score calculation based on answer keys
+    function calculateAutoScore(answers) {
+      // Helper to convert various number formats to decimal
+      function toDecimal(str) {
+        if (!str || str.trim() === '') return null;
+        str = str.trim();
+        
+        // Try mixed number (e.g., "3 1/4")
+        const mixedMatch = str.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+        if (mixedMatch) {
+          return parseFloat(mixedMatch[1]) + parseFloat(mixedMatch[2]) / parseFloat(mixedMatch[3]);
+        }
+        
+        // Try simple fraction (e.g., "1/4")
+        const fracMatch = str.match(/^(\d+)\/(\d+)$/);
+        if (fracMatch) {
+          return parseFloat(fracMatch[1]) / parseFloat(fracMatch[2]);
+        }
+        
+        // Try decimal
+        const num = parseFloat(str);
+        return isNaN(num) ? null : num;
+      }
+      
+      // Helper to check equation format (2.5m, 2.5*m, etc.)
+      function isValidEquation(str) {
+        if (!str) return false;
+        const normalized = str.toLowerCase().replace(/\s+/g, '').replace(/[×x]/g, '*');
+        // Match patterns like 2.5m, 2.5*m, 2.5(m), 2 1/2m, etc.
+        if (/^2\.5\*?m$/.test(normalized)) return true;
+        if (/^2\.5\(m\)$/.test(normalized)) return true;
+        if (/^2\s*1\/2\s*\*?\s*m$/i.test(str.trim())) return true;
+        return false;
+      }
+      
+      // Check each answer
+      // Q1: 3.25 or 3 1/4
+      const q1Correct = Math.abs((toDecimal(answers[0]) || 0) - 3.25) < 0.01;
+      // Q2: 6.5 or 6 1/2
+      const q2Correct = Math.abs((toDecimal(answers[1]) || 0) - 6.5) < 0.01;
+      // Q3: 75
+      const q3Correct = Math.abs((toDecimal(answers[2]) || 0) - 75) < 0.01;
+      // Q4: 5
+      const q4Correct = Math.abs((toDecimal(answers[3]) || 0) - 5) < 0.01;
+      // Q5: 6
+      const q5Correct = Math.abs((toDecimal(answers[4]) || 0) - 6) < 0.01;
+      // Q6: 2.5m equation
+      const q6Correct = isValidEquation(answers[5]);
+      // Q7: 45
+      const q7Correct = Math.abs((toDecimal(answers[6]) || 0) - 45) < 0.01;
+      // Q8: between 2 and 2.5 (exclusive)
+      const q8Val = toDecimal(answers[7]);
+      const q8Correct = q8Val !== null && q8Val > 2 && q8Val < 2.5;
+      
+      // Section 1: Q1-3
+      const s1Correct = [q1Correct, q2Correct, q3Correct].filter(c => c).length;
+      const s1Score = s1Correct === 3 ? 2 : (s1Correct > 0 ? 1 : 0);
+      
+      // Section 2: Q4-7
+      const s2Correct = [q4Correct, q5Correct, q6Correct, q7Correct].filter(c => c).length;
+      const s2Score = s2Correct === 4 ? 2 : (s2Correct > 0 ? 1 : 0);
+      
+      // Section 3: Q8
+      const s3Score = q8Correct ? 2 : 0;
+      
+      return s1Score + s2Score + s3Score;
+    }
+    
+    function getAnswers() {
+      const answers = [];
+      for (let i = 1; i <= 8; i++) {
+        const input = document.getElementById(`q${i}`);
+        answers.push(input ? input.value.trim() : '');
+      }
+      return answers;
+    }
+    
+    function showPage(pageNum) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page${pageNum}`).classList.add('active');
+      currentPage = pageNum;
+      
+      const progress = (pageNum / (TOTAL_PAGES - 1)) * 100;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+      
+      if (pageNum === TOTAL_PAGES - 1) {
+        updateReview();
+      }
+      
+      window.scrollTo(0, 0);
+    }
+    
+    function nextPage() {
+      if (currentPage < TOTAL_PAGES - 1) {
+        saveDraft();
+        showPage(currentPage + 1);
+      }
+    }
+    
+    function prevPage() {
+      if (currentPage > 0) {
+        showPage(currentPage - 1);
+      }
+    }
+    
+    function updateReview() {
+      const grid = document.getElementById('reviewGrid');
+      const answers = getAnswers();
+      const labels = [
+        'Q1: Cream for 65 truffles',
+        'Q2: Chocolate for 65 truffles',
+        'Q3: Truffles from 7.5 cups chocolate',
+        'Q4: Chocolate for 2 cups cream',
+        'Q5: Cream for 15 cups chocolate',
+        'Q6: Equation (c = ?)',
+        'Q7: Chocolate for 18 cups cream',
+        'Q8: Hank\'s chocolate per cup cream'
+      ];
+      
+      grid.innerHTML = answers.map((a, i) => `
+        <div class="review-item ${a ? 'filled' : 'empty'}">
+          <div class="review-q">${labels[i]}</div>
+          <div class="review-a ${a ? '' : 'empty'}">${a || 'Not answered'}</div>
+        </div>
+      `).join('');
+    }
+    
+    async function submitAssessment() {
+      const answers = getAnswers();
+      const unanswered = answers.filter(a => !a || a.trim() === '').length;
+      
+      if (unanswered > 0) {
+        alert(`You must answer all questions before submitting. You have ${unanswered} unanswered question(s).`);
+        return;
+      }
+      
+      document.getElementById('submittingOverlay').classList.add('active');
+      
+      // Calculate auto-score based on answers
+      const autoScore = calculateAutoScore(answers);
+      
+      const data = {
+        action: 'submitAssessment',
+        studentId: student.studentId,
+        firstName: student.firstName,
+        lastName: student.lastName,
+        email: student.email || '',
+        teacher: student.teacher,
+        grade: CONFIG.GRADE,
+        version: CONFIG.VERSION,
+        timeElapsed: getElapsedSeconds(),
+        focusLost: focusLostCount,
+        answers: answers,
+        autoScore: autoScore
+      };
+      
+      // Retry logic with exponential backoff
+      const maxRetries = 3;
+      let lastError = null;
+      
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          console.log(`Submission attempt ${attempt}/${maxRetries}`);
+          
+          await fetch(CONFIG.WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          
+          // Also save to localStorage as backup
+          const backupKey = `submission_backup_${student.studentId}_${CONFIG.VERSION}`;
+          localStorage.setItem(backupKey, JSON.stringify({
+            ...data,
+            submittedAt: new Date().toISOString(),
+            attempt: attempt
+          }));
+          
+          // Mark as submitted - disables anti-cheat overlay
+          testSubmitted = true;
+          
+          // Stop the timer
+          if (timerInterval) clearInterval(timerInterval);
+          
+          // Remove beforeunload warning
+          window.onbeforeunload = null;
+          
+          // Show success
+          document.getElementById('submittingOverlay').classList.remove('active');
+          document.getElementById('successOverlay').classList.add('active');
+          
+          // Clear draft (but keep backup)
+          sessionStorage.removeItem('assessmentDraft');
+          
+          console.log('Submission successful on attempt', attempt);
+          return;
+          
+        } catch (e) {
+          lastError = e;
+          console.error(`Attempt ${attempt} failed:`, e);
+          
+          if (attempt < maxRetries) {
+            const waitTime = Math.pow(2, attempt - 1) * 1000;
+            console.log(`Waiting ${waitTime}ms before retry...`);
+            await new Promise(resolve => setTimeout(resolve, waitTime));
+          }
+        }
+      }
+      
+      // All retries failed
+      console.error('All submission attempts failed:', lastError);
+      document.getElementById('submittingOverlay').classList.remove('active');
+      
+      const emergencyKey = `submission_failed_${student.studentId}_${CONFIG.VERSION}`;
+      localStorage.setItem(emergencyKey, JSON.stringify({
+        ...data,
+        failedAt: new Date().toISOString(),
+        error: lastError?.message || 'Unknown error'
+      }));
+      
+      alert('There was an error submitting after multiple attempts. Your answers have been saved locally. Please tell your teacher immediately so they can help recover your submission.');
+    }
+    
+    // Graph zoom functions
+    function openGraphModal() {
+      document.getElementById('graphModal').classList.add('active');
+    }
+    
+    function closeGraphModal() {
+      document.getElementById('graphModal').classList.remove('active');
+    }
+  </script>
+  <!-- Graph Zoom Modal -->
+  <div class="graph-modal" id="graphModal" onclick="closeGraphModal()">
+    <button class="graph-modal-close" onclick="closeGraphModal()">✕</button>
+    <img src="../graph.svg" alt="Super Truffles Graph - Enlarged">
+  </div>
+
+</body>
+</html>

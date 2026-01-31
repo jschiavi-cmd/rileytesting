@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cooper Upper Elementary</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    /* Cooper Theme: Navy Blue #1e3a5f */
+    :root {
+      --school-primary: #1e3a5f;
+      --school-secondary: #3b5998;
+      --school-light: #f0f4f8;
+    }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--school-primary) 0%, var(--school-secondary) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .school-banner {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: var(--school-primary); color: white;
+      padding: 10px 16px; font-weight: 700; font-size: 14px;
+      text-align: center; letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .container {
+      background: white;
+      border-radius: 24px;
+      padding: 48px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      text-align: center;
+      margin-top: 40px;
+      border-top: 6px solid var(--school-primary);
+    }
+    .logo { width: 100px; height: 100px; object-fit: contain; margin-bottom: 12px; }
+    h1 { font-size: 24px; font-weight: 700; color: var(--school-primary); margin-bottom: 4px; }
+    .subtitle { color: #64748b; font-size: 14px; margin-bottom: 32px; }
+    .btn {
+      display: block; width: 100%; padding: 18px; margin: 10px 0;
+      border: 2px solid #e2e8f0; border-radius: 12px; background: white;
+      font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit;
+      text-decoration: none; color: #1e293b;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--school-primary); background: var(--school-light); }
+    .btn-math { border-left: 5px solid #f59e0b; }
+    .btn-ela { border-left: 5px solid #8b5cf6; }
+    .btn-orf { border-left: 5px solid #10b981; }
+    .btn-desc { font-size: 12px; color: #64748b; font-weight: 400; margin-top: 4px; }
+    .section-label { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin: 24px 0 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="school-banner">📍 COOPER UPPER ELEMENTARY</div>
+  <div class="container">
+    <img src="../assets/cooper-logo.png" alt="Logo" class="logo">
+    <h1>Cooper Upper Elementary</h1>
+    <p class="subtitle">Assessment Portal</p>
+    
+    <div class="section-label">School Improvement</div>
+    <a href="./math/" class="btn btn-math">🔢 Math SI<div class="btn-desc">Pre & Post Assessment</div></a>
+    <a href="./ela-grading/" class="btn btn-ela">✏️ ELA SI<div class="btn-desc">Grading Portal</div></a>
+    
+    <div class="section-label">Other Tools</div>
+    <a href="./orf/" class="btn btn-orf">📖 ORF<div class="btn-desc">Oral Reading Fluency</div></a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SI ELA Grading - Riley</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+    
+    :root {
+      --school-color: #1e40af;
+      --school-light: #dbeafe;
+      --school-dark: #1e3a8a;
+      --ai-color: #7c3aed;
+      --ai-light: #f5f3ff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body { 
+      font-family: 'DM Sans', sans-serif; 
+      background: #f1f5f9; 
+      min-height: 100vh; 
+    }
+    
+    /* ========== LOGIN SCREEN ========== */
+    .login-screen {
+      display: flex; align-items: center; justify-content: center; min-height: 100vh;
+      background: linear-gradient(135deg, var(--school-color) 0%, var(--school-dark) 100%);
+    }
+    .login-screen.hidden { display: none; }
+    
+    .login-card {
+      background: white; padding: 48px; border-radius: 20px; text-align: center;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.3); max-width: 480px; width: 90%;
+    }
+    .login-card img { height: 80px; margin-bottom: 20px; border-radius: 12px; }
+    .login-card h1 { color: var(--school-color); font-size: 24px; margin-bottom: 8px; }
+    .login-card .subtitle { color: #64748b; font-size: 14px; margin-bottom: 28px; }
+    
+    .google-btn {
+      display: inline-flex; align-items: center; gap: 12px; padding: 14px 28px;
+      background: white; border: 2px solid #e2e8f0; border-radius: 12px;
+      font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .google-btn:hover { border-color: var(--school-color); background: #f8fafc; }
+    .google-btn img { height: 24px; }
+    
+    .school-selector {
+      margin-bottom: 24px; display: flex; gap: 12px; justify-content: center;
+    }
+    .school-btn {
+      padding: 12px 24px; border-radius: 10px; border: 2px solid #e2e8f0;
+      font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .school-btn.active { border-color: var(--school-color); background: var(--school-light); }
+    .school-btn[data-school="riley"] { --school-color: #1e40af; }
+    .school-btn[data-school="cooper"] { --school-color: #1e3a5f; }
+    .school-btn[data-school="johnson"] { --school-color: #b91c1c; }
+    
+    /* ========== TOP BAR ========== */
+    .top-bar {
+      background: var(--school-color); padding: 10px 20px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 100;
+    }
+    
+    .logo-section { display: flex; align-items: center; gap: 10px; }
+    .logo-section img { height: 36px; border-radius: 6px; }
+    .logo-text { font-weight: 700; font-size: 16px; color: white; }
+    .logo-sub { font-size: 11px; color: rgba(255,255,255,0.85); }
+    
+    .divider { width: 1px; height: 28px; background: rgba(255,255,255,0.3); }
+    
+    .filter-section { display: flex; align-items: center; gap: 8px; }
+    .filter-section label { font-size: 12px; color: rgba(255,255,255,0.9); }
+    .filter-section select {
+      padding: 6px 10px; border: none; border-radius: 6px;
+      font-size: 13px; font-family: inherit; min-width: 160px;
+    }
+    
+    .spacer { flex: 1; }
+    
+    .progress-badge {
+      background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px;
+      font-size: 13px; color: white; font-weight: 500;
+    }
+    
+    .top-btn {
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit; border: none; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .top-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .btn-ai { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+    .btn-ai:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(124,58,237,0.4); }
+    .btn-export { background: white; color: var(--school-color); }
+    .btn-export:hover { background: #f8fafc; }
+    .btn-print { background: #f59e0b; color: white; }
+    .btn-admin { background: #475569; color: white; }
+    .btn-signout { background: rgba(255,255,255,0.2); color: white; }
+    
+    /* ========== AI PROGRESS BAR ========== */
+    .ai-progress {
+      background: rgba(0,0,0,0.2); padding: 8px 20px;
+      display: none; align-items: center; gap: 12px;
+    }
+    .ai-progress.visible { display: flex; }
+    .ai-progress-text { color: white; font-size: 13px; min-width: 200px; }
+    .ai-progress-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
+    .ai-progress-fill { height: 100%; background: #a78bfa; border-radius: 3px; transition: width 0.3s; }
+    
+    /* ========== MAIN APP ========== */
+    .main-app { display: none; }
+    .main-app.visible { display: block; }
+    
+    /* ========== STATS ROW ========== */
+    .stats-row {
+      display: flex; gap: 16px; padding: 12px 20px; background: white;
+      border-bottom: 1px solid #e2e8f0; font-size: 13px; flex-wrap: wrap;
+    }
+    .stat { display: flex; align-items: center; gap: 6px; }
+    .stat-label { color: #64748b; }
+    .stat-value { font-weight: 600; color: #1e293b; }
+    .stat-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .stat-dot.submitted { background: #64748b; }
+    .stat-dot.ai-ready { background: var(--ai-color); }
+    .stat-dot.graded { background: var(--success); }
+    .stat-dot.verified { background: #2563eb; }
+    .stat-dot.pending { background: #f59e0b; }
+    
+    /* ========== TABLE CONTAINER ========== */
+    .table-container { padding: 16px 20px; overflow-x: auto; }
+    
+    .grade-table {
+      width: 100%; border-collapse: collapse; background: white;
+      border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .grade-table th {
+      background: #f8fafc; padding: 12px 10px; text-align: left;
+      font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase;
+      border-bottom: 2px solid #e2e8f0; white-space: nowrap;
+    }
+    .grade-table td {
+      padding: 10px; border-bottom: 1px solid #f1f5f9;
+      font-size: 13px; color: #334155;
+    }
+    .grade-table tr:hover { background: #f8fafc; }
+    .grade-table tr.graded { background: #f0fdf4; }
+    .grade-table tr.verified { background: #eff6ff; }
+    
+    .student-cell { font-weight: 500; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+    .id-cell { font-family: monospace; font-size: 11px; color: #64748b; }
+    
+    /* ========== SCORE PILLS ========== */
+    .score-pill {
+      display: inline-block; padding: 3px 8px; border-radius: 4px;
+      font-size: 11px; font-weight: 600; min-width: 28px; text-align: center;
+    }
+    .score-pill.empty { background: #f1f5f9; color: #94a3b8; }
+    .score-pill.ny { background: #fef2f2; color: #dc2626; }
+    .score-pill.as { background: #fffbeb; color: #d97706; }
+    .score-pill.ot { background: #f0fdf4; color: #16a34a; }
+    .score-pill.ms { background: #eff6ff; color: #2563eb; }
+    .score-pill.ai { border: 2px dashed #c4b5fd; background: var(--ai-light); color: var(--ai-color); }
+    
+    /* ========== STATUS BADGES ========== */
+    .status-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 12px;
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+    }
+    .status-badge.not-started { background: #f1f5f9; color: #64748b; }
+    .status-badge.ai-ready { background: var(--ai-light); color: var(--ai-color); }
+    .status-badge.graded { background: #dcfce7; color: var(--success); }
+    .status-badge.verified { background: #dbeafe; color: #2563eb; }
+    
+    /* ========== ACTION BUTTONS ========== */
+    .grade-btn {
+      padding: 5px 12px; background: var(--school-color); color: white;
+      border: none; border-radius: 4px; font-size: 11px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .grade-btn:hover { opacity: 0.9; }
+    .grade-btn.verified { background: #64748b; }
+    
+    /* ========== GRADING MODAL ========== */
+    .grading-modal {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .grading-modal.visible { display: flex; }
+    
+    .grading-content {
+      background: white; border-radius: 16px; max-width: 1400px; width: 100%;
+      max-height: 95vh; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    }
+    
+    .grading-header {
+      padding: 14px 24px; background: var(--school-color); color: white;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .grading-header h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .grading-header .meta { font-size: 12px; opacity: 0.9; display: flex; gap: 16px; }
+    .grading-close {
+      background: rgba(255,255,255,0.2); border: none; color: white;
+      width: 36px; height: 36px; border-radius: 8px; font-size: 20px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .grading-close:hover { background: rgba(255,255,255,0.3); }
+    
+    .grading-body { display: flex; flex: 1; overflow: hidden; }
+    
+    .essay-section {
+      flex: 1; padding: 20px; overflow-y: auto; background: #f8fafc;
+      border-right: 1px solid #e2e8f0;
+    }
+    .essay-box {
+      background: white; padding: 24px; border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      font-size: 15px; line-height: 1.8; color: #334155; white-space: pre-wrap;
+      max-height: 100%; overflow-y: auto;
+    }
+    .essay-link { margin-bottom: 12px; }
+    .essay-link a { color: var(--school-color); font-size: 13px; text-decoration: none; }
+    .essay-link a:hover { text-decoration: underline; }
+    
+    .scoring-section { width: 420px; padding: 20px; overflow-y: auto; }
+    .scoring-title { 
+      font-weight: 600; font-size: 14px; color: #334155; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    
+    .rubric-item { margin-bottom: 14px; }
+    .rubric-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .rubric-name { font-weight: 500; font-size: 12px; color: #334155; }
+    .ai-badge { 
+      font-size: 10px; color: var(--ai-color); font-weight: 600; 
+      cursor: pointer; padding: 2px 6px; background: var(--ai-light); border-radius: 4px;
+    }
+    .ai-badge:hover { text-decoration: underline; }
+    
+    .score-buttons { display: flex; gap: 4px; }
+    .score-btn {
+      flex: 1; padding: 10px 4px; border: 2px solid #e2e8f0; border-radius: 6px;
+      background: white; font-size: 12px; font-weight: 600; color: #64748b;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .score-btn:hover { border-color: #cbd5e1; background: #f8fafc; }
+    
+    /* AI suggested - faded border */
+    .score-btn.ai-suggested[data-score="1"] { border-color: #fca5a5; background: #fef2f2; }
+    .score-btn.ai-suggested[data-score="2"] { border-color: #fcd34d; background: #fffbeb; }
+    .score-btn.ai-suggested[data-score="3"] { border-color: #86efac; background: #f0fdf4; }
+    .score-btn.ai-suggested[data-score="4"] { border-color: #93c5fd; background: #eff6ff; }
+    
+    /* Selected - solid */
+    .score-btn.selected[data-score="1"] { border-color: var(--error); background: var(--error); color: white !important; }
+    .score-btn.selected[data-score="2"] { border-color: var(--warning); background: var(--warning); color: white !important; }
+    .score-btn.selected[data-score="3"] { border-color: var(--success); background: var(--success); color: white !important; }
+    .score-btn.selected[data-score="4"] { border-color: #2563eb; background: #2563eb; color: white !important; }
+    
+    .ai-feedback-box {
+      margin-top: 16px; padding: 12px; background: var(--ai-light);
+      border-radius: 10px; border-left: 3px solid var(--ai-color);
+    }
+    .ai-feedback-label { font-size: 11px; font-weight: 600; color: var(--ai-color); margin-bottom: 4px; }
+    .ai-feedback-text { font-size: 13px; color: #334155; line-height: 1.5; }
+    
+    .action-buttons { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+    
+    .accept-ai-btn {
+      padding: 12px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white;
+      border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit; display: none;
+    }
+    .accept-ai-btn.visible { display: block; }
+    .accept-ai-btn:hover { opacity: 0.9; }
+    
+    .save-btn {
+      padding: 14px; background: var(--school-color); color: white;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .save-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .save-btn:not(:disabled):hover { opacity: 0.9; }
+    
+    .verify-btn {
+      padding: 12px; background: #2563eb; color: white;
+      border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .verify-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .verify-btn.verified { background: var(--success); }
+    
+    .nav-buttons { display: flex; gap: 8px; margin-top: 8px; }
+    .nav-btn {
+      flex: 1; padding: 10px; background: #f1f5f9; color: #64748b;
+      border: none; border-radius: 8px; font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: inherit;
+    }
+    .nav-btn:hover { background: #e2e8f0; }
+    .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    /* ========== ADMIN MODAL ========== */
+    .admin-modal {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5); z-index: 1100; align-items: center; justify-content: center;
+    }
+    .admin-modal.visible { display: flex; }
+    
+    .admin-content {
+      background: white; padding: 24px; border-radius: 16px;
+      max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;
+    }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .admin-header h2 { margin: 0; font-size: 20px; color: #1e293b; }
+    .admin-close { background: none; border: none; font-size: 24px; color: #94a3b8; cursor: pointer; }
+    
+    .admin-section { margin-bottom: 24px; }
+    .admin-section h3 { font-size: 14px; color: #64748b; margin-bottom: 12px; text-transform: uppercase; }
+    
+    .admin-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .admin-stat-card {
+      background: #f8fafc; padding: 16px; border-radius: 10px; text-align: center;
+    }
+    .admin-stat-value { font-size: 28px; font-weight: 700; color: var(--school-color); }
+    .admin-stat-label { font-size: 12px; color: #64748b; }
+    
+    .admin-btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .admin-btn {
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit; border: none;
+    }
+    .admin-btn.primary { background: var(--ai-color); color: white; }
+    .admin-btn.secondary { background: #f1f5f9; color: #334155; }
+    .admin-btn.danger { background: var(--error); color: white; }
+    .admin-btn:hover { opacity: 0.9; }
+    
+    /* ========== PRINT MODAL ========== */
+    .print-modal {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5); z-index: 1100; align-items: center; justify-content: center;
+    }
+    .print-modal.visible { display: flex; }
+    
+    .print-content {
+      background: white; padding: 24px; border-radius: 16px;
+      max-width: 500px; width: 90%;
+    }
+    
+    .print-options { margin: 20px 0; }
+    .print-option {
+      display: flex; align-items: center; gap: 10px; padding: 12px;
+      background: #f8fafc; border-radius: 8px; margin-bottom: 8px; cursor: pointer;
+    }
+    .print-option:hover { background: #f1f5f9; }
+    .print-option input { width: 18px; height: 18px; }
+    .print-option label { font-size: 14px; color: #334155; cursor: pointer; }
+    
+    /* ========== TOAST ========== */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #1e293b; color: white; padding: 12px 24px; border-radius: 12px;
+      font-size: 14px; font-weight: 500; z-index: 2000; opacity: 0; transition: all 0.3s;
+    }
+    .toast.visible { transform: translateX(-50%) translateY(0); opacity: 1; }
+    
+    /* ========== EMPTY STATE ========== */
+    .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+    .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+    .empty-state p { font-size: 14px; }
+    
+    /* ========== LOADING ========== */
+    .loading-spinner {
+      width: 24px; height: 24px; border: 3px solid #e2e8f0;
+      border-top-color: var(--school-color); border-radius: 50%;
+      animation: spin 1s linear infinite; margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* ========== KEYBOARD HINTS ========== */
+    .keyboard-hints {
+      padding: 8px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      font-size: 11px; color: #64748b; display: flex; gap: 20px;
+    }
+    .keyboard-hints kbd {
+      background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0;
+      font-family: inherit; font-weight: 600;
+    }
+    
+    @media print {
+      body * { visibility: hidden; }
+      .print-area, .print-area * { visibility: visible; }
+      .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== LOGIN SCREEN ========== -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <img src="/assets/riley-logo.png" alt="Riley Logo" onerror="this.style.display='none'">
+    <h1>Riley Upper Elementary</h1>
+    <p class="subtitle">SI ELA Grading Portal</p>
+    
+    <button class="google-btn" onclick="handleAuth()">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+      Sign in with Google
+    </button>
+    
+    <p style="margin-top: 20px; font-size: 12px; color: #94a3b8;">
+      <a href="#" onclick="loadDemoMode(); return false;">Load Demo Mode (Testing)</a>
+    </p>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div class="main-app" id="mainApp">
+  <!-- Top Bar -->
+  <div class="top-bar" id="topBar">
+    <div class="logo-section">
+      <img id="schoolLogo" src="/assets/riley-logo.png" alt="" onerror="this.style.display='none'">
+      <div>
+        <div class="logo-text" id="schoolName">Riley Upper Elementary</div>
+        <div class="logo-sub">SI ELA Grading</div>
+      </div>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <div class="filter-section">
+      <label>Class:</label>
+      <select id="courseSelect" onchange="loadAssignments()">
+        <option value="">Select class...</option>
+      </select>
+    </div>
+    
+    <div class="filter-section">
+      <label>Assignment:</label>
+      <select id="assignmentSelect" onchange="loadSubmissions()">
+        <option value="">Select assignment...</option>
+      </select>
+    </div>
+    
+    <div class="spacer"></div>
+    
+    <div class="progress-badge" id="progressBadge">0/0 graded</div>
+    
+    <button class="top-btn btn-ai" id="aiBtn" onclick="queueAllForAI()" disabled>
+      ✦ Queue for AI
+    </button>
+    <button class="top-btn btn-export" id="exportBtn" onclick="exportCSV()" disabled>
+      📥 Export CSV
+    </button>
+    <button class="top-btn btn-print" onclick="showPrintModal()">
+      🖨️ Print
+    </button>
+    <button class="top-btn btn-admin" onclick="showAdminModal()">
+      ⚙️ Admin
+    </button>
+    <button class="top-btn btn-signout" onclick="signOut()">Sign Out</button>
+  </div>
+  
+  <!-- AI Progress Bar -->
+  <div class="ai-progress" id="aiProgress">
+    <span class="ai-progress-text" id="aiProgressText">Processing essays...</span>
+    <div class="ai-progress-bar">
+      <div class="ai-progress-fill" id="aiProgressFill" style="width: 0%"></div>
+    </div>
+  </div>
+  
+  <!-- Keyboard Hints -->
+  <div class="keyboard-hints">
+    <span><kbd>1-4</kbd> Score category</span>
+    <span><kbd>Tab</kbd> Next category</span>
+    <span><kbd>A</kbd> Accept AI</span>
+    <span><kbd>Enter</kbd> Save</span>
+    <span><kbd>V</kbd> Verify</span>
+    <span><kbd>←→</kbd> Navigate students</span>
+  </div>
+  
+  <!-- Stats Row -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat"><span class="stat-label">Total:</span> <span class="stat-value" id="totalCount">0</span></div>
+    <div class="stat"><span class="stat-dot submitted"></span> <span class="stat-label">Submitted:</span> <span class="stat-value" id="submittedCount">0</span></div>
+    <div class="stat"><span class="stat-dot ai-ready"></span> <span class="stat-label">AI Ready:</span> <span class="stat-value" id="aiReadyCount">0</span></div>
+    <div class="stat"><span class="stat-dot graded"></span> <span class="stat-label">Graded:</span> <span class="stat-value" id="gradedCount">0</span></div>
+    <div class="stat"><span class="stat-dot verified"></span> <span class="stat-label">Verified:</span> <span class="stat-value" id="verifiedCount">0</span></div>
+    <div class="stat"><span class="stat-dot pending"></span> <span class="stat-label">In Queue:</span> <span class="stat-value" id="queueCount">0</span></div>
+  </div>
+  
+  <!-- Table Container -->
+  <div class="table-container" id="tableContainer">
+    <div class="empty-state">
+      <div class="empty-state-icon">📝</div>
+      <p>Select a class and assignment to view student submissions</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== GRADING MODAL ========== -->
+<div class="grading-modal" id="gradingModal" onclick="if(event.target===this)closeGradingModal()">
+  <div class="grading-content">
+    <div class="grading-header">
+      <div>
+        <h2 id="gradingStudentName">Student Name</h2>
+        <div class="meta">
+          <span><span id="gradingWordCount">0</span> words</span>
+          <span>Student #<span id="gradingStudentNum">1</span> of <span id="gradingTotalStudents">1</span></span>
+        </div>
+      </div>
+      <button class="grading-close" onclick="closeGradingModal()">×</button>
+    </div>
+    
+    <div class="grading-body">
+      <div class="essay-section">
+        <div class="essay-link" id="essayLink"></div>
+        <div class="essay-box" id="essayBox">Loading...</div>
+      </div>
+      
+      <div class="scoring-section">
+        <div class="scoring-title">
+          <span>W.5.1 / W.6.1 Opinion Writing</span>
+        </div>
+        
+        <div id="rubricContainer"></div>
+        
+        <div class="ai-feedback-box" id="aiFeedbackBox" style="display:none;">
+          <div class="ai-feedback-label">✦ AI Analysis</div>
+          <div class="ai-feedback-text" id="aiFeedbackText"></div>
+        </div>
+        
+        <div class="action-buttons">
+          <button class="accept-ai-btn" id="acceptAiBtn" onclick="acceptAllAI()">
+            ✦ Accept All AI Suggestions (A)
+          </button>
+          <button class="save-btn" id="saveBtn" onclick="saveGrade()" disabled>
+            Save Scores (Enter)
+          </button>
+          <button class="verify-btn" id="verifyBtn" onclick="verifyGrade()" disabled>
+            ✓ Mark as Verified (V)
+          </button>
+          <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" onclick="navigateStudent(-1)">← Previous</button>
+            <button class="nav-btn" id="nextBtn" onclick="navigateStudent(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADMIN MODAL ========== -->
+<div class="admin-modal" id="adminModal" onclick="if(event.target===this)closeAdminModal()">
+  <div class="admin-content">
+    <div class="admin-header">
+      <h2>⚙️ Admin Controls</h2>
+      <button class="admin-close" onclick="closeAdminModal()">×</button>
+    </div>
+    
+    <div class="admin-section">
+      <h3>Queue Status</h3>
+      <div class="admin-stats" id="adminStats">
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="adminPending">0</div>
+          <div class="admin-stat-label">Pending</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="adminProcessing">0</div>
+          <div class="admin-stat-label">Processing</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="adminComplete">0</div>
+          <div class="admin-stat-label">Complete</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="adminError">0</div>
+          <div class="admin-stat-label">Errors</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="admin-section">
+      <h3>AI Processing</h3>
+      <div class="admin-btn-group">
+        <button class="admin-btn primary" onclick="forceProcessQueue()">
+          ⚡ Force Process Queue Now
+        </button>
+        <button class="admin-btn secondary" onclick="refreshQueueStatus()">
+          🔄 Refresh Status
+        </button>
+      </div>
+    </div>
+    
+    <div class="admin-section">
+      <h3>Demo / Testing</h3>
+      <div class="admin-btn-group">
+        <button class="admin-btn secondary" onclick="addDemoData(10)">
+          ➕ Add 10 Demo Essays
+        </button>
+        <button class="admin-btn secondary" onclick="addDemoData(25)">
+          ➕ Add 25 Demo Essays
+        </button>
+        <button class="admin-btn danger" onclick="clearDemoData()">
+          🗑️ Clear Demo Data
+        </button>
+      </div>
+    </div>
+    
+    <div class="admin-section">
+      <h3>Danger Zone</h3>
+      <div class="admin-btn-group">
+        <button class="admin-btn danger" onclick="clearQueue()">
+          🗑️ Clear Entire Queue
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PRINT MODAL ========== -->
+<div class="print-modal" id="printModal" onclick="if(event.target===this)closePrintModal()">
+  <div class="print-content">
+    <div class="admin-header">
+      <h2>🖨️ Print Options</h2>
+      <button class="admin-close" onclick="closePrintModal()">×</button>
+    </div>
+    
+    <div class="print-options">
+      <div class="print-option">
+        <input type="checkbox" id="printEssays" checked>
+        <label for="printEssays">Include Student Essays</label>
+      </div>
+      <div class="print-option">
+        <input type="checkbox" id="printRubrics" checked>
+        <label for="printRubrics">Include Completed Rubrics</label>
+      </div>
+      <div class="print-option">
+        <input type="checkbox" id="printSummary">
+        <label for="printSummary">Include AI Summary</label>
+      </div>
+    </div>
+    
+    <div class="admin-btn-group" style="justify-content: flex-end;">
+      <button class="admin-btn secondary" onclick="closePrintModal()">Cancel</button>
+      <button class="admin-btn primary" onclick="executePrint()">Print Selected</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div class="toast" id="toast"></div>
+
+<!-- ========== PRINT AREA (Hidden) ========== -->
+<div id="printArea" class="print-area" style="display:none;"></div>
+
+<script>
+// =====================================================
+// CONFIGURATION
+// =====================================================
+// Riley-specific configuration
+const SCHOOL = {
+  key: 'riley',
+  name: 'Riley Upper Elementary',
+  color: '#1e40af',
+  webhookUrl: null // Will be loaded from localStorage
+};
+
+// Load webhook URL from localStorage (set by main platform settings)
+// Main platform saves to 'config_riley', 'config_cooper', 'config_johnson'
+const storedSettings = JSON.parse(localStorage.getItem('config_riley') || '{}');
+if (storedSettings.webhookUrl) {
+  SCHOOL.webhookUrl = storedSettings.webhookUrl;
+}
+
+// Allow URL parameter override
+const urlParams = new URLSearchParams(window.location.search);
+const webhookOverride = urlParams.get('webhook');
+if (webhookOverride) {
+  SCHOOL.webhookUrl = webhookOverride;
+}
+
+const CLIENT_ID = '393635695840-car28mdn8mo0kgi78sj6kd5u4es6l3mb.apps.googleusercontent.com';
+const SCOPES = [
+  'https://www.googleapis.com/auth/classroom.courses.readonly',
+  'https://www.googleapis.com/auth/classroom.coursework.students.readonly',
+  'https://www.googleapis.com/auth/classroom.student-submissions.students.readonly',
+  'https://www.googleapis.com/auth/classroom.rosters.readonly',
+  'https://www.googleapis.com/auth/drive.readonly'
+].join(' ');
+
+const RUBRIC = [
+  { id: 'intro', label: 'Introduces Topic & States Opinion', short: 'Intro' },
+  { id: 'organization', label: 'Organizational Structure', short: 'Org' },
+  { id: 'reasons', label: 'Reasons with Facts/Details', short: 'Reasons' },
+  { id: 'transitions', label: 'Links Opinion & Reasons', short: 'Trans' },
+  { id: 'conclusion', label: 'Concluding Section', short: 'Concl' },
+  { id: 'overall', label: 'Overall Writing Standard', short: 'Overall' },
+  { id: 'grammar', label: 'Grammar & Usage', short: 'Grammar' },
+  { id: 'conventions', label: 'Capitalization/Punctuation/Spelling', short: 'Conv' }
+];
+const SCORE_LABELS = ['NY', 'AS', 'OT', 'MS'];
+const SCORE_CLASSES = ['ny', 'as', 'ot', 'ms'];
+
+// =====================================================
+// STATE
+// =====================================================
+let tokenClient, accessToken;
+let submissions = [];
+let currentIndex = -1;
+let currentStudent = null;
+let scores = {};
+let aiSuggestions = null;
+let aiFeedback = '';
+let essayCache = {};
+let isDemoMode = false;
+let currentCourseId = '';
+let currentAssignmentId = '';
+let currentCourseName = '';
+let currentAssignmentName = '';
+
+// Persistent cache
+let savedGrades = JSON.parse(localStorage.getItem('elaGrades_' + SCHOOL.key) || '{}');
+
+// =====================================================
+// AUTHENTICATION
+// =====================================================
+function loadGIS() {
+  const script = document.createElement('script');
+  script.src = 'https://accounts.google.com/gsi/client';
+  script.onload = initGIS;
+  document.head.appendChild(script);
+}
+
+function initGIS() {
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: handleAuthResponse
+  });
+  
+  // Check for saved token
+  const saved = localStorage.getItem('elaToken_' + SCHOOL.key);
+  if (saved) {
+    const { token, expiry } = JSON.parse(saved);
+    if (expiry > Date.now()) {
+      accessToken = token;
+      showApp();
+      return;
+    }
+  }
+}
+
+function handleAuth() {
+  tokenClient.requestAccessToken();
+}
+
+function handleAuthResponse(response) {
+  if (response.access_token) {
+    accessToken = response.access_token;
+    localStorage.setItem('elaToken_' + SCHOOL.key, JSON.stringify({
+      token: accessToken,
+      expiry: Date.now() + 3500000
+    }));
+    showApp();
+  }
+}
+
+function signOut() {
+  localStorage.removeItem('elaToken_' + SCHOOL.key);
+  accessToken = null;
+  isDemoMode = false;
+  document.getElementById('mainApp').classList.remove('visible');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function showApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.add('visible');
+  document.getElementById('schoolName').textContent = SCHOOL.name;
+  document.getElementById('topBar').style.background = SCHOOL.color;
+  document.documentElement.style.setProperty('--school-color', SCHOOL.color);
+  loadCourses();
+}
+
+// =====================================================
+// DEMO MODE
+// =====================================================
+function loadDemoMode() {
+  isDemoMode = true;
+  accessToken = 'demo_token';
+  showApp();
+  showToast('Demo mode activated');
+}
+
+// =====================================================
+// DATA LOADING
+// =====================================================
+async function loadCourses() {
+  const select = document.getElementById('courseSelect');
+  select.innerHTML = '<option value="">Loading...</option>';
+  
+  try {
+    let courses;
+    if (isDemoMode) {
+      courses = [
+        { id: 'demo_course_1', name: '5th Grade ELA - Mrs. Smith' },
+        { id: 'demo_course_2', name: '6th Grade ELA - Mr. Jones' },
+        { id: 'demo_course_3', name: '5th Grade ELA - Ms. Davis' }
+      ];
+    } else {
+      const response = await fetch(
+        'https://classroom.googleapis.com/v1/courses?teacherId=me&courseStates=ACTIVE',
+        { headers: { 'Authorization': 'Bearer ' + accessToken } }
+      );
+      const data = await response.json();
+      courses = data.courses || [];
+    }
+    
+    select.innerHTML = '<option value="">Select class...</option>' +
+      courses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  } catch (e) {
+    select.innerHTML = '<option value="">Error loading classes</option>';
+    showToast('Failed to load courses');
+  }
+}
+
+async function loadAssignments() {
+  currentCourseId = document.getElementById('courseSelect').value;
+  currentCourseName = document.getElementById('courseSelect').selectedOptions[0]?.text || '';
+  const select = document.getElementById('assignmentSelect');
+  
+  if (!currentCourseId) {
+    select.innerHTML = '<option value="">Select assignment...</option>';
+    return;
+  }
+  
+  select.innerHTML = '<option value="">Loading...</option>';
+  
+  try {
+    let assignments;
+    if (isDemoMode) {
+      assignments = [
+        { id: 'demo_assign_1', title: 'Opinion Essay: Should Schools Have Homework?' },
+        { id: 'demo_assign_2', title: 'Persuasive Writing: Best Season' }
+      ];
+    } else {
+      const response = await fetch(
+        `https://classroom.googleapis.com/v1/courses/${currentCourseId}/courseWork?orderBy=dueDate desc`,
+        { headers: { 'Authorization': 'Bearer ' + accessToken } }
+      );
+      const data = await response.json();
+      assignments = (data.courseWork || []).filter(a => a.workType === 'ASSIGNMENT');
+    }
+    
+    select.innerHTML = '<option value="">Select assignment...</option>' +
+      assignments.map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+  } catch (e) {
+    select.innerHTML = '<option value="">Error loading</option>';
+  }
+}
+
+async function loadSubmissions() {
+  currentAssignmentId = document.getElementById('assignmentSelect').value;
+  currentAssignmentName = document.getElementById('assignmentSelect').selectedOptions[0]?.text || '';
+  
+  if (!currentCourseId || !currentAssignmentId) {
+    submissions = [];
+    renderTable();
+    updateStats();
+    return;
+  }
+  
+  showToast('Loading submissions...');
+  
+  try {
+    if (isDemoMode) {
+      submissions = await loadDemoSubmissions();
+    } else {
+      submissions = await loadRealSubmissions();
+    }
+    
+    renderTable();
+    updateStats();
+    updateButtons();
+    showToast(`Loaded ${submissions.length} submissions`);
+  } catch (e) {
+    showToast('Failed to load submissions');
+    console.error(e);
+  }
+}
+
+async function loadRealSubmissions() {
+  // Option 1: Use backend's listSubmissions (has MISTAR roster matching)
+  // This requires backend to be deployed
+  const useBackend = !!SCHOOL.webhookUrl;
+  
+  if (useBackend) {
+    try {
+      const result = await callBackend('listSubmissions', {
+        token: accessToken,
+        courseId: currentCourseId,
+        assignmentId: currentAssignmentId
+      });
+      
+      if (result.error) throw new Error(result.error);
+      
+      // Log unmatched students for debugging
+      if (result.unmatchedStudents && result.unmatchedStudents.length > 0) {
+        console.warn('Students not matched to roster:', result.unmatchedStudents);
+      }
+      
+      return (result.submissions || []).map(sub => {
+        const gradeKey = `${currentCourseId}_${currentAssignmentId}_${sub.studentId}`;
+        const localSaved = savedGrades[gradeKey];
+        
+        return {
+          studentId: sub.studentId, // Now MISTAR ID from roster!
+          classroomUserId: sub.classroomUserId,
+          submissionId: sub.submissionId,
+          name: sub.name,
+          email: sub.email || '',
+          teacher: sub.teacher || '',
+          grade: sub.grade || '',
+          matchedToRoster: sub.matchedToRoster,
+          docId: sub.docId,
+          gradeKey,
+          aiScores: sub.aiScores || localSaved?.aiScores || null,
+          aiSummary: sub.aiSummary || localSaved?.aiFeedback || '',
+          teacherScores: sub.teacherScores || localSaved?.scores || null,
+          openedAt: sub.openedAt || localSaved?.openedAt || null,
+          verifiedAt: sub.verifiedAt || localSaved?.verifiedAt || null
+        };
+      }).sort((a, b) => a.name.localeCompare(b.name));
+    } catch (e) {
+      console.warn('Backend unavailable, falling back to direct API:', e);
+      // Fall through to direct API call
+    }
+  }
+  
+  // Fallback: Direct Classroom API calls (no MISTAR matching)
+  // Get submissions from Classroom
+  const subResponse = await fetch(
+    `https://classroom.googleapis.com/v1/courses/${currentCourseId}/courseWork/${currentAssignmentId}/studentSubmissions`,
+    { headers: { 'Authorization': 'Bearer ' + accessToken } }
+  );
+  const subData = await subResponse.json();
+  const turnedIn = (subData.studentSubmissions || []).filter(s => 
+    s.state === 'TURNED_IN' || s.state === 'RETURNED'
+  );
+  
+  // Get student profiles
+  const profiles = {};
+  for (const sub of turnedIn) {
+    try {
+      const profResponse = await fetch(
+        `https://classroom.googleapis.com/v1/courses/${currentCourseId}/students/${sub.userId}`,
+        { headers: { 'Authorization': 'Bearer ' + accessToken } }
+      );
+      if (profResponse.ok) {
+        const profData = await profResponse.json();
+        profiles[sub.userId] = profData.profile || {};
+      }
+    } catch (e) { /* Skip */ }
+  }
+  
+  // Get existing scores from backend (if available)
+  let existingScores = {};
+  if (useBackend) {
+    try {
+      const scoresData = await callBackend('getAllScores', {
+        school: SCHOOL.key,
+        courseId: currentCourseId,
+        assignmentId: currentAssignmentId
+      });
+      if (scoresData.scores) {
+        existingScores = scoresData.scores;
+      }
+    } catch (e) { /* No existing scores */ }
+  }
+  
+  // Build results (note: no MISTAR matching without backend)
+  return turnedIn.map(sub => {
+    const profile = profiles[sub.userId] || {};
+    let docId = null;
+    
+    for (const att of sub.assignmentSubmission?.attachments || []) {
+      const file = att.driveFile;
+      if (file && file.alternateLink?.includes('docs.google.com')) {
+        docId = file.id;
+        break;
+      }
+    }
+    
+    const gradeKey = `${currentCourseId}_${currentAssignmentId}_${sub.userId}`;
+    const localSaved = savedGrades[gradeKey];
+    const existing = existingScores[sub.userId] || {};
+    
+    return {
+      studentId: sub.userId, // Warning: Classroom ID, not MISTAR
+      classroomUserId: sub.userId,
+      submissionId: sub.id,
+      name: profile.name?.fullName || 'Unknown',
+      email: profile.emailAddress || '',
+      matchedToRoster: false,
+      docId,
+      gradeKey,
+      aiScores: existing.aiScores || localSaved?.aiScores || null,
+      aiSummary: existing.aiSummary || localSaved?.aiFeedback || '',
+      teacherScores: existing.teacherScores || localSaved?.scores || null,
+      openedAt: existing.openedAt || localSaved?.openedAt || null,
+      verifiedAt: existing.verifiedAt || localSaved?.verifiedAt || null
+    };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+async function loadDemoSubmissions() {
+  const demoStudents = [
+    'Alice Johnson', 'Bob Smith', 'Carol Williams', 'David Brown', 'Emma Davis',
+    'Frank Miller', 'Grace Wilson', 'Henry Taylor', 'Ivy Anderson', 'Jack Thompson'
+  ];
+  
+  return demoStudents.map((name, i) => ({
+    studentId: 'demo_student_' + (i + 1),
+    submissionId: 'demo_sub_' + (i + 1),
+    name,
+    email: name.toLowerCase().replace(' ', '.') + '@school.edu',
+    docId: 'demo_doc_' + ((i % 5) + 1),
+    gradeKey: `demo_${currentCourseId}_${currentAssignmentId}_demo_student_${i + 1}`,
+    aiScores: null,
+    aiSummary: '',
+    teacherScores: null,
+    openedAt: null,
+    verifiedAt: null
+  }));
+}
+
+// =====================================================
+// BACKEND COMMUNICATION
+// =====================================================
+async function callBackend(action, params) {
+  if (!SCHOOL.webhookUrl) {
+    throw new Error('Backend not configured');
+  }
+  
+  const url = new URL(SCHOOL.webhookUrl);
+  url.searchParams.set('action', action);
+  for (const [key, value] of Object.entries(params || {})) {
+    if (value !== undefined && value !== null) {
+      url.searchParams.set(key, value);
+    }
+  }
+  
+  try {
+    const response = await fetch(url.toString());
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return response.json();
+  } catch (e) {
+    console.error(`Backend call failed (${action}):`, e);
+    throw e;
+  }
+}
+
+async function postBackend(action, data) {
+  console.log('postBackend called:', { action, webhookUrl: SCHOOL.webhookUrl });
+  
+  if (!SCHOOL.webhookUrl) {
+    console.error('No webhook URL!');
+    throw new Error('Backend not configured');
+  }
+  
+  try {
+    // Use text/plain to avoid CORS preflight
+    const body = JSON.stringify({ action, ...data });
+    console.log('POST body:', body.substring(0, 500));
+    
+    const response = await fetch(SCHOOL.webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: body
+    });
+    
+    console.log('Response status:', response.status);
+    
+    if (!response.ok) {
+      const text = await response.text();
+      console.error('Response error:', text);
+      throw new Error(`HTTP ${response.status}: ${text}`);
+    }
+    
+    const result = await response.json();
+    console.log('Response JSON:', result);
+    return result;
+  } catch (e) {
+    console.error(`Backend POST failed (${action}):`, e);
+    throw e;
+  }
+}
+
+// =====================================================
+// AI QUEUE
+// =====================================================
+async function queueAllForAI() {
+  console.log('queueAllForAI called', { submissions: submissions.length, webhookUrl: SCHOOL.webhookUrl });
+  
+  if (submissions.length === 0) {
+    console.log('No submissions, returning');
+    showToast('No submissions loaded');
+    return;
+  }
+  
+  // Check if backend is configured
+  if (!SCHOOL.webhookUrl) {
+    console.log('No webhook URL configured');
+    showToast('⚠️ Backend not configured. Set webhook URL in platform settings.');
+    return;
+  }
+  
+  const toQueue = submissions.filter(s => !s.aiScores && s.docId);
+  console.log('Essays to queue:', toQueue.length);
+  
+  if (toQueue.length === 0) {
+    showToast('All essays already have AI scores');
+    return;
+  }
+  
+  showToast(`Queueing ${toQueue.length} essays for AI...`);
+  document.getElementById('aiBtn').disabled = true;
+  
+  // Prepare data - fetch essay text for each
+  const essaysToQueue = [];
+  for (const sub of toQueue) {
+    let essayText = '';
+    try {
+      if (!essayCache[sub.docId]) {
+        if (isDemoMode) {
+          essayCache[sub.docId] = await fetchDemoEssay(sub.docId);
+        } else {
+          essayCache[sub.docId] = await fetchEssayText(sub.docId);
+        }
+      }
+      essayText = essayCache[sub.docId];
+    } catch (e) { 
+      console.warn(`Could not fetch essay for ${sub.name}:`, e);
+    }
+    
+    essaysToQueue.push({
+      studentId: sub.studentId,
+      submissionId: sub.submissionId,
+      name: sub.name,
+      docId: sub.docId,
+      essayText
+    });
+  }
+  
+  console.log('Sending to backend:', { action: 'enqueueAllForAI', count: essaysToQueue.length });
+  
+  try {
+    const result = await postBackend('enqueueAllForAI', {
+      school: SCHOOL.key,
+      courseId: currentCourseId,
+      courseName: currentCourseName,
+      assignmentId: currentAssignmentId,
+      assignmentName: currentAssignmentName,
+      grade: currentCourseName.includes('6') ? '6' : '5',
+      submissions: essaysToQueue
+    });
+    
+    console.log('Backend result:', result);
+    
+    if (result.error) {
+      showToast('❌ ' + result.error);
+    } else {
+      showToast(`✅ Queued ${result.queued || essaysToQueue.length} essays. Processing will begin automatically.`);
+      setTimeout(refreshQueueStatus, 2000);
+    }
+  } catch (e) {
+    console.error('Queue error:', e);
+    showToast('❌ Failed to queue essays. Check console for details.');
+  }
+  
+  document.getElementById('aiBtn').disabled = false;
+}
+
+async function fetchEssayText(docId) {
+  const response = await fetch(
+    `https://docs.googleapis.com/v1/documents/${docId}`,
+    { headers: { 'Authorization': 'Bearer ' + accessToken } }
+  );
+  
+  if (!response.ok) throw new Error('Cannot access document');
+  
+  const doc = await response.json();
+  let text = '';
+  
+  const extractText = (content) => {
+    if (!content) return;
+    for (const el of content) {
+      if (el.paragraph?.elements) {
+        for (const pe of el.paragraph.elements) {
+          if (pe.textRun?.content) text += pe.textRun.content;
+        }
+      }
+    }
+  };
+  
+  extractText(doc.body?.content || []);
+  return text.trim();
+}
+
+async function fetchDemoEssay(docId) {
+  const essays = {
+    'demo_doc_1': `I believe schools should not have homework because it takes away from family time and causes stress.
+
+First, homework takes up too much time after school. When students get home, they need time to relax, play, and spend time with their families. Instead, they have to sit at a desk for hours doing more schoolwork.
+
+Second, homework causes a lot of stress for students. Many kids feel overwhelmed by the amount of work they have to do. This stress can affect their sleep and happiness.
+
+Finally, students learn better when they are rested and happy. If we remove homework, students would come to school ready to learn.
+
+In conclusion, I strongly believe that schools should eliminate homework.`,
+
+    'demo_doc_2': `Homework is important for students. Here is why.
+
+First homework helps you practice. When you do homework you practice what you learned.
+
+Second homework teaches responsibility. You have to do it yourself.
+
+Third parents can see what you learn. When you do homework at home parents can help you.
+
+In conclusion homework is good for students.`,
+
+    'demo_doc_3': `Should Schools Have Homework? A Student's Perspective
+
+As a fifth grader who spends approximately two hours each evening on homework, I have strong opinions about this important topic. In my opinion, schools should reduce homework significantly, though not eliminate it entirely.
+
+My first reason is that excessive homework leads to burnout. According to a study I read about, students who have more than two hours of homework per night often experience anxiety.
+
+Additionally, homework prevents students from developing other important skills. After school activities like sports, music, and art are essential for well-rounded development.
+
+However, I do believe some homework can be beneficial. Reading for 20-30 minutes each night improves literacy skills.
+
+To conclude, while homework has some benefits, schools should carefully consider the amount they assign.`,
+
+    'demo_doc_4': `homework is bad i dont like it. its boring and takes too long mom says i have to do it but its not fair`,
+
+    'demo_doc_5': `The Great Homework Debate
+
+Introduction:
+The question of whether schools should assign homework has been debated for many years. In this essay, I will explain why I believe homework should be limited but not completely eliminated.
+
+Body Paragraph 1 - The Benefits of Limited Homework:
+Some homework can reinforce what students learn in class. For example, when I practice my spelling words at home, I remember them better on the test.
+
+Body Paragraph 2 - The Problems with Too Much Homework:
+On the other hand, excessive homework causes significant problems. First, it creates stress and anxiety. Second, it takes time away from physical activity. Third, it can decrease students' love of learning.
+
+Body Paragraph 3 - Finding Balance:
+The solution is to find a balance. Teachers could assign homework that takes no more than 30 minutes per night for elementary students.
+
+Conclusion:
+In conclusion, I believe that homework in moderation can benefit students, but too much homework is harmful.`
+  };
+  
+  return essays[docId] || essays['demo_doc_1'];
+}
+
+// =====================================================
+// TABLE RENDERING
+// =====================================================
+function renderTable() {
+  const container = document.getElementById('tableContainer');
+  
+  if (submissions.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <p>Select a class and assignment to view student submissions</p>
+      </div>`;
+    return;
+  }
+  
+  const headers = ['Student', 'Email', ...RUBRIC.map(r => r.short), 'Status', 'Actions'];
+  
+  let html = `<table class="grade-table">
+    <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>`;
+  
+  submissions.forEach((s, i) => {
+    const hasTeacher = s.teacherScores && Object.keys(s.teacherScores).length === RUBRIC.length;
+    const hasAI = s.aiScores && Object.keys(s.aiScores).length > 0;
+    const isVerified = !!s.verifiedAt;
+    
+    const rowClass = isVerified ? 'verified' : hasTeacher ? 'graded' : '';
+    
+    html += `<tr class="${rowClass}">
+      <td class="student-cell">${escapeHtml(s.name)}</td>
+      <td style="font-size:11px;color:#64748b;">${escapeHtml(s.email || '-')}</td>`;
+    
+    RUBRIC.forEach(r => {
+      const teacherScore = s.teacherScores?.[r.id];
+      const aiScore = s.aiScores?.[r.id];
+      
+      if (teacherScore) {
+        const cls = SCORE_CLASSES[teacherScore - 1];
+        html += `<td><span class="score-pill ${cls}">${SCORE_LABELS[teacherScore - 1]}</span></td>`;
+      } else if (aiScore) {
+        html += `<td><span class="score-pill ai">${SCORE_LABELS[aiScore - 1]}</span></td>`;
+      } else {
+        html += `<td><span class="score-pill empty">-</span></td>`;
+      }
+    });
+    
+    let status, statusClass;
+    if (isVerified) {
+      status = 'Verified';
+      statusClass = 'verified';
+    } else if (hasTeacher) {
+      status = 'Graded';
+      statusClass = 'graded';
+    } else if (hasAI) {
+      status = 'AI Ready';
+      statusClass = 'ai-ready';
+    } else {
+      status = 'Pending';
+      statusClass = 'not-started';
+    }
+    
+    html += `<td><span class="status-badge ${statusClass}">${status}</span></td>`;
+    html += `<td><button class="grade-btn ${isVerified ? 'verified' : ''}" onclick="openGrading(${i})">${isVerified ? 'View' : 'Grade'}</button></td>`;
+    html += `</tr>`;
+  });
+  
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function updateStats() {
+  const total = submissions.length;
+  const submitted = total;
+  const withAI = submissions.filter(s => s.aiScores).length;
+  const graded = submissions.filter(s => s.teacherScores && Object.keys(s.teacherScores).length === RUBRIC.length).length;
+  const verified = submissions.filter(s => s.verifiedAt).length;
+  
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('submittedCount').textContent = submitted;
+  document.getElementById('aiReadyCount').textContent = withAI;
+  document.getElementById('gradedCount').textContent = graded;
+  document.getElementById('verifiedCount').textContent = verified;
+  document.getElementById('progressBadge').textContent = `${verified}/${total} verified`;
+}
+
+function updateButtons() {
+  const aiBtn = document.getElementById('aiBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  
+  const needAI = submissions.filter(s => !s.aiScores && s.docId).length;
+  aiBtn.disabled = needAI === 0;
+  aiBtn.textContent = needAI > 0 ? `✦ Queue ${needAI} for AI` : '✓ AI Complete';
+  
+  const allVerified = submissions.length > 0 && submissions.every(s => s.verifiedAt);
+  exportBtn.disabled = !allVerified;
+  exportBtn.title = allVerified ? 'Export to CSV' : 'All essays must be verified before export';
+}
+
+// =====================================================
+// GRADING MODAL
+// =====================================================
+async function openGrading(index) {
+  currentIndex = index;
+  currentStudent = submissions[index];
+  
+  // Initialize scores
+  if (currentStudent.teacherScores) {
+    scores = { ...currentStudent.teacherScores };
+  } else {
+    scores = {};
+    RUBRIC.forEach(r => scores[r.id] = null);
+  }
+  
+  aiSuggestions = currentStudent.aiScores || null;
+  aiFeedback = currentStudent.aiSummary || '';
+  
+  // Update header
+  document.getElementById('gradingStudentName').textContent = currentStudent.name;
+  document.getElementById('gradingStudentNum').textContent = index + 1;
+  document.getElementById('gradingTotalStudents').textContent = submissions.length;
+  document.getElementById('gradingModal').classList.add('visible');
+  
+  buildRubricUI();
+  updateGradingUI();
+  
+  // Load essay
+  const essayBox = document.getElementById('essayBox');
+  const linkDiv = document.getElementById('essayLink');
+  essayBox.innerHTML = '<div style="text-align:center;padding:40px;"><div class="loading-spinner"></div><p style="margin-top:16px;color:#64748b;">Loading essay...</p></div>';
+  
+  if (!currentStudent.docId) {
+    essayBox.textContent = 'No document attached';
+    linkDiv.innerHTML = '';
+    return;
+  }
+  
+  linkDiv.innerHTML = `<a href="https://docs.google.com/document/d/${currentStudent.docId}/edit" target="_blank">Open in Google Docs →</a>`;
+  
+  try {
+    if (!essayCache[currentStudent.docId]) {
+      if (isDemoMode) {
+        essayCache[currentStudent.docId] = await fetchDemoEssay(currentStudent.docId);
+      } else {
+        essayCache[currentStudent.docId] = await fetchEssayText(currentStudent.docId);
+      }
+    }
+    const text = essayCache[currentStudent.docId];
+    document.getElementById('gradingWordCount').textContent = text.split(/\s+/).filter(w => w).length;
+    essayBox.textContent = text;
+    
+    // Mark as opened
+    if (!currentStudent.openedAt) {
+      currentStudent.openedAt = new Date().toISOString();
+      if (!isDemoMode) {
+        postBackend('markAsOpened', {
+          school: SCHOOL.key,
+          courseId: currentCourseId,
+          assignmentId: currentAssignmentId,
+          studentId: currentStudent.studentId
+        });
+      }
+    }
+  } catch (e) {
+    essayBox.innerHTML = '<div style="text-align:center;padding:40px;color:#dc2626;">Failed to load essay. Try opening in Google Docs.</div>';
+  }
+}
+
+function closeGradingModal() {
+  document.getElementById('gradingModal').classList.remove('visible');
+  currentStudent = null;
+  currentIndex = -1;
+}
+
+function buildRubricUI() {
+  document.getElementById('rubricContainer').innerHTML = RUBRIC.map(r => `
+    <div class="rubric-item" data-cat="${r.id}">
+      <div class="rubric-header">
+        <span class="rubric-name">${r.label}</span>
+        <span class="ai-badge" id="ai-${r.id}" style="display:none;">✦ AI</span>
+      </div>
+      <div class="score-buttons">
+        ${SCORE_LABELS.map((lbl, i) => 
+          `<button class="score-btn" data-score="${i+1}" onclick="setScore('${r.id}',${i+1})">${lbl}</button>`
+        ).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function setScore(cat, val) {
+  scores[cat] = val;
+  updateGradingUI();
+}
+
+function acceptAllAI() {
+  if (!aiSuggestions) return;
+  RUBRIC.forEach(r => {
+    if (aiSuggestions[r.id]) scores[r.id] = aiSuggestions[r.id];
+  });
+  updateGradingUI();
+  showToast('✦ AI suggestions accepted');
+}
+
+function updateGradingUI() {
+  RUBRIC.forEach(r => {
+    const item = document.querySelector(`[data-cat="${r.id}"]`);
+    if (!item) return;
+    
+    item.querySelectorAll('.score-btn').forEach(btn => {
+      const v = parseInt(btn.dataset.score);
+      btn.classList.toggle('selected', scores[r.id] === v);
+      btn.classList.toggle('ai-suggested', aiSuggestions?.[r.id] === v && scores[r.id] !== v);
+    });
+    
+    document.getElementById('ai-' + r.id).style.display = aiSuggestions?.[r.id] ? 'inline' : 'none';
+  });
+  
+  // AI Feedback box
+  const fbBox = document.getElementById('aiFeedbackBox');
+  if (aiFeedback) {
+    document.getElementById('aiFeedbackText').textContent = aiFeedback;
+    fbBox.style.display = 'block';
+  } else {
+    fbBox.style.display = 'none';
+  }
+  
+  // Buttons
+  const hasUnscored = RUBRIC.some(r => scores[r.id] === null);
+  const allScored = RUBRIC.every(r => scores[r.id] !== null);
+  
+  document.getElementById('acceptAiBtn').classList.toggle('visible', aiSuggestions && hasUnscored);
+  document.getElementById('saveBtn').disabled = !allScored;
+  document.getElementById('verifyBtn').disabled = !allScored;
+  
+  if (currentStudent?.verifiedAt) {
+    document.getElementById('verifyBtn').classList.add('verified');
+    document.getElementById('verifyBtn').textContent = '✓ Verified';
+  } else {
+    document.getElementById('verifyBtn').classList.remove('verified');
+    document.getElementById('verifyBtn').textContent = '✓ Mark as Verified (V)';
+  }
+  
+  document.getElementById('prevBtn').disabled = currentIndex <= 0;
+  document.getElementById('nextBtn').disabled = currentIndex >= submissions.length - 1;
+}
+
+async function saveGrade() {
+  if (!currentStudent) return;
+  
+  // Save locally
+  savedGrades[currentStudent.gradeKey] = {
+    scores: { ...scores },
+    aiScores: aiSuggestions,
+    aiFeedback,
+    openedAt: currentStudent.openedAt,
+    timestamp: Date.now()
+  };
+  localStorage.setItem('elaGrades_' + SCHOOL.key, JSON.stringify(savedGrades));
+  
+  // Update submission object
+  currentStudent.teacherScores = { ...scores };
+  
+  // Save to backend
+  if (!isDemoMode) {
+    await postBackend('saveTeacherScores', {
+      school: SCHOOL.key,
+      courseId: currentCourseId,
+      assignmentId: currentAssignmentId,
+      studentId: currentStudent.studentId,
+      scores: scores,
+      teacher: 'Teacher' // Would come from auth
+    });
+  }
+  
+  renderTable();
+  updateStats();
+  updateButtons();
+  showToast('✓ Saved!');
+}
+
+async function verifyGrade() {
+  if (!currentStudent || !RUBRIC.every(r => scores[r.id] !== null)) return;
+  
+  // Save first
+  await saveGrade();
+  
+  // Mark as verified
+  currentStudent.verifiedAt = new Date().toISOString();
+  savedGrades[currentStudent.gradeKey].verifiedAt = currentStudent.verifiedAt;
+  localStorage.setItem('elaGrades_' + SCHOOL.key, JSON.stringify(savedGrades));
+  
+  if (!isDemoMode) {
+    await postBackend('markAsVerified', {
+      school: SCHOOL.key,
+      courseId: currentCourseId,
+      assignmentId: currentAssignmentId,
+      studentId: currentStudent.studentId
+    });
+  }
+  
+  renderTable();
+  updateStats();
+  updateButtons();
+  updateGradingUI();
+  showToast('✓ Verified!');
+}
+
+function navigateStudent(dir) {
+  const newIndex = currentIndex + dir;
+  if (newIndex >= 0 && newIndex < submissions.length) {
+    openGrading(newIndex);
+  }
+}
+
+// =====================================================
+// EXPORT
+// =====================================================
+async function exportCSV() {
+  if (submissions.length === 0) {
+    showToast('No data to export');
+    return;
+  }
+  
+  const allVerified = submissions.every(s => s.verifiedAt);
+  if (!allVerified) {
+    showToast('All essays must be verified before export');
+    return;
+  }
+  
+  const headers = ['StudentID', 'StudentName', 'Email', ...RUBRIC.map(r => r.short)];
+  const rows = [headers];
+  
+  submissions.forEach(s => {
+    const sc = s.teacherScores || s.aiScores || {};
+    rows.push([
+      s.studentId,
+      s.name,
+      s.email,
+      ...RUBRIC.map(r => sc[r.id] ? SCORE_LABELS[sc[r.id] - 1] : '')
+    ]);
+  });
+  
+  const csv = rows.map(r => r.map(c => `"${(c || '').toString().replace(/"/g, '""')}"`).join(',')).join('\n');
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ELA_Grades_${currentAssignmentId}_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  showToast('CSV exported!');
+}
+
+// =====================================================
+// ADMIN FUNCTIONS
+// =====================================================
+function showAdminModal() {
+  document.getElementById('adminModal').classList.add('visible');
+  refreshQueueStatus();
+}
+
+function closeAdminModal() {
+  document.getElementById('adminModal').classList.remove('visible');
+}
+
+async function refreshQueueStatus() {
+  try {
+    const data = await callBackend('getQueueStatus', { school: SCHOOL.key });
+    document.getElementById('adminPending').textContent = data.stats?.pending || 0;
+    document.getElementById('adminProcessing').textContent = data.stats?.processing || 0;
+    document.getElementById('adminComplete').textContent = data.stats?.complete || 0;
+    document.getElementById('adminError').textContent = data.stats?.error || 0;
+    document.getElementById('queueCount').textContent = (data.stats?.pending || 0) + (data.stats?.processing || 0);
+  } catch (e) {
+    console.error('Failed to get queue status:', e);
+  }
+}
+
+async function forceProcessQueue() {
+  console.log('forceProcessQueue called', { webhookUrl: SCHOOL.webhookUrl });
+  showToast('Forcing queue processing...');
+  try {
+    const result = await postBackend('forceProcessQueue', { school: SCHOOL.key });
+    console.log('forceProcessQueue result:', result);
+    showToast(`Processed ${result.processed || 0} essays`);
+    await refreshQueueStatus();
+    await loadSubmissions(); // Refresh data
+  } catch (e) {
+    console.error('forceProcessQueue error:', e);
+    showToast('Failed to process queue');
+  }
+}
+
+async function addDemoData(count) {
+  console.log('addDemoData called', { count, webhookUrl: SCHOOL.webhookUrl });
+  showToast(`Adding ${count} demo essays...`);
+  try {
+    const result = await postBackend('addDemoData', {
+      school: SCHOOL.key,
+      count,
+      grade: '5'
+    });
+    console.log('addDemoData result:', result);
+    showToast(`Added ${result.added || 0} demo essays`);
+    await refreshQueueStatus();
+  } catch (e) {
+    console.error('addDemoData error:', e);
+    showToast('Failed to add demo data');
+  }
+}
+
+async function clearDemoData() {
+  if (!confirm('Clear all demo data?')) return;
+  try {
+    await postBackend('clearDemoData', { school: SCHOOL.key });
+    showToast('Demo data cleared');
+    await refreshQueueStatus();
+  } catch (e) {
+    showToast('Failed to clear demo data');
+  }
+}
+
+async function clearQueue() {
+  if (!confirm('Clear entire queue? This cannot be undone.')) return;
+  try {
+    await postBackend('clearQueue', { school: SCHOOL.key });
+    showToast('Queue cleared');
+    await refreshQueueStatus();
+  } catch (e) {
+    showToast('Failed to clear queue');
+  }
+}
+
+// =====================================================
+// PRINT FUNCTIONS
+// =====================================================
+function showPrintModal() {
+  document.getElementById('printModal').classList.add('visible');
+}
+
+function closePrintModal() {
+  document.getElementById('printModal').classList.remove('visible');
+}
+
+async function executePrint() {
+  const includeEssays = document.getElementById('printEssays').checked;
+  const includeRubrics = document.getElementById('printRubrics').checked;
+  const includeSummary = document.getElementById('printSummary').checked;
+  
+  if (!includeEssays && !includeRubrics) {
+    showToast('Select at least one option');
+    return;
+  }
+  
+  closePrintModal();
+  showToast('Preparing print preview...');
+  
+  let html = `
+    <style>
+      body { font-family: Arial, sans-serif; font-size: 12px; }
+      .student-page { page-break-after: always; padding: 20px; }
+      .student-header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 15px; }
+      .student-name { font-size: 18px; font-weight: bold; }
+      .essay-text { white-space: pre-wrap; line-height: 1.6; margin: 15px 0; }
+      .rubric-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+      .rubric-table th, .rubric-table td { border: 1px solid #333; padding: 8px; text-align: left; }
+      .rubric-table th { background: #f0f0f0; }
+      .ai-summary { background: #f5f5f5; padding: 10px; margin-top: 15px; border-left: 3px solid #7c3aed; }
+    </style>
+  `;
+  
+  for (const sub of submissions) {
+    const sc = sub.teacherScores || sub.aiScores || {};
+    
+    html += `<div class="student-page">`;
+    html += `<div class="student-header"><div class="student-name">${escapeHtml(sub.name)}</div></div>`;
+    
+    if (includeEssays && sub.docId) {
+      let text = essayCache[sub.docId] || 'Essay not loaded';
+      if (!essayCache[sub.docId]) {
+        try {
+          if (isDemoMode) {
+            text = await fetchDemoEssay(sub.docId);
+          } else {
+            text = await fetchEssayText(sub.docId);
+          }
+          essayCache[sub.docId] = text;
+        } catch (e) { text = 'Could not load essay'; }
+      }
+      html += `<div class="essay-text">${escapeHtml(text)}</div>`;
+    }
+    
+    if (includeRubrics) {
+      html += `<table class="rubric-table">
+        <thead><tr><th>Criteria</th><th>Score</th></tr></thead>
+        <tbody>`;
+      RUBRIC.forEach(r => {
+        const score = sc[r.id];
+        html += `<tr><td>${r.label}</td><td>${score ? SCORE_LABELS[score - 1] : '-'}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+    }
+    
+    if (includeSummary && sub.aiSummary) {
+      html += `<div class="ai-summary"><strong>AI Summary:</strong><br>${escapeHtml(sub.aiSummary)}</div>`;
+    }
+    
+    html += `</div>`;
+  }
+  
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.print();
+}
+
+// =====================================================
+// UTILITIES
+// =====================================================
+function escapeHtml(t) {
+  const d = document.createElement('div');
+  d.textContent = t || '';
+  return d.innerHTML;
+}
+
+function showToast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m;
+  t.classList.add('visible');
+  setTimeout(() => t.classList.remove('visible'), 3000);
+}
+
+// =====================================================
+// KEYBOARD SHORTCUTS
+// =====================================================
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  
+  const modal = document.getElementById('gradingModal');
+  if (!modal.classList.contains('visible')) return;
+  
+  const key = e.key.toLowerCase();
+  
+  if (key === 'enter' && !document.getElementById('saveBtn').disabled) {
+    e.preventDefault();
+    saveGrade();
+  } else if (key === 'a' && aiSuggestions) {
+    e.preventDefault();
+    acceptAllAI();
+  } else if (key === 'v' && !document.getElementById('verifyBtn').disabled) {
+    e.preventDefault();
+    verifyGrade();
+  } else if (e.key === 'Escape') {
+    closeGradingModal();
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    navigateStudent(-1);
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    navigateStudent(1);
+  } else if (['1', '2', '3', '4'].includes(key)) {
+    // Score the focused/first unscored category
+    const score = parseInt(key);
+    const unscored = RUBRIC.find(r => scores[r.id] === null);
+    if (unscored) {
+      setScore(unscored.id, score);
+    }
+  }
+});
+
+// =====================================================
+// INITIALIZE
+// =====================================================
+window.onload = loadGIS;
+</script>
+</body>
+</html>

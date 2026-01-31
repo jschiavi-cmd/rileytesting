@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SI Math Assessment - Riley</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #991b1b 0%, #3b82f6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .school-banner {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: #991b1b; color: white;
+      padding: 10px 16px; font-weight: 700; font-size: 14px;
+      text-align: center; letter-spacing: 0.5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    .container {
+      background: white;
+      border-radius: 24px;
+      padding: 48px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      text-align: center;
+      position: relative;
+      margin-top: 40px;
+    }
+    .logo { width: 100px; height: 100px; object-fit: contain; margin-bottom: 12px; }
+    h1 { font-size: 24px; font-weight: 700; color: #991b1b; margin-bottom: 4px; }
+    .subtitle { color: #64748b; font-size: 14px; margin-bottom: 28px; }
+    .form-section { margin: 20px 0; text-align: left; }
+    label { display: block; font-weight: 600; color: #334155; margin-bottom: 6px; font-size: 14px; }
+    select {
+      width: 100%; padding: 14px 16px; border: 2px solid #e2e8f0;
+      border-radius: 12px; font-size: 16px; font-family: inherit;
+      background: white; cursor: pointer;
+    }
+    select:focus { outline: none; border-color: #991b1b; }
+    select:disabled { background: #f8fafc; cursor: not-allowed; }
+    .continue-btn {
+      width: 100%; padding: 16px; background: #991b1b; color: white;
+      border: none; border-radius: 12px; font-size: 16px; font-weight: 600;
+      cursor: pointer; margin-top: 20px;
+    }
+    .continue-btn:hover { background: #2563eb; }
+    .continue-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .welcome-section { display: none; }
+    .welcome-section.active { display: block; }
+    .student-info {
+      background: #eff6ff; border: 2px solid #bfdbfe;
+      border-radius: 16px; padding: 20px; margin: 20px 0;
+    }
+    .student-name { font-size: 22px; font-weight: 700; color: #1d4ed8; margin-bottom: 6px; }
+    .student-details { color: #3b82f6; font-size: 13px; }
+    .student-details span {
+      display: inline-block; background: white;
+      padding: 4px 10px; border-radius: 20px; margin: 3px;
+    }
+    .test-btn {
+      display: block; width: 100%; padding: 14px; margin: 8px 0;
+      border: 2px solid #e2e8f0; border-radius: 12px; background: white;
+      font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .test-btn:hover { border-color: #3b82f6; background: #eff6ff; }
+    .test-btn.pre { border-left: 4px solid #f59e0b; }
+    .test-btn.post { border-left: 4px solid #10b981; }
+    .instructions {
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+      padding: 12px; margin-top: 20px; font-size: 13px; color: #92400e; text-align: left;
+    }
+    .instructions strong { display: block; margin-bottom: 4px; }
+    .error-msg {
+      background: #fef2f2; color: #dc2626; padding: 10px;
+      border-radius: 8px; margin-top: 12px; display: none; font-size: 14px;
+    }
+    .error-msg.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="school-banner">📍 JOHNSON UPPER ELEMENTARY</div>
+  <div class="container">
+    <!-- No back button for students - they shouldn't navigate away during assessment -->
+    <div id="loginSection">
+      <img src="../../assets/johnson-logo.png" alt="Logo" class="logo">
+      <h1>SI Math Assessment</h1>
+      <p class="subtitle">Johnson Upper Elementary</p>
+      <div class="form-section">
+        <label>Select Your Teacher</label>
+        <select id="teacherSelect" onchange="loadStudentsByTeacher()"><option value="">Loading...</option></select>
+      </div>
+      <div class="form-section">
+        <label>Select Your Name</label>
+        <select id="studentSelect" disabled onchange="checkSelection()"><option value="">-- Select Your Name --</option></select>
+      </div>
+      <button class="continue-btn" id="continueBtn" disabled onclick="showWelcome()">Continue</button>
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="instructions"><strong>📝 Remember:</strong>Show all your work on paper!</div>
+      
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid #e2e8f0;">
+        <a href="./teacher/" style="display:inline-block;padding:12px 24px;background:#f1f5f9;border:2px solid #cbd5e1;border-radius:10px;color:#475569;text-decoration:none;font-weight:600;font-size:14px;transition:all 0.15s;">🔐 Teacher Grading Portal</a>
+      </div>
+    </div>
+    <div id="welcomeSection" class="welcome-section">
+      <img src="../../assets/johnson-logo.png" alt="Logo" class="logo">
+      <h1>Welcome!</h1>
+      <div class="student-info">
+        <div class="student-name" id="studentName"></div>
+        <div class="student-details"><span id="studentGrade"></span><span id="studentTeacher"></span></div>
+      </div>
+      <p style="color:#64748b;margin-bottom:12px;font-size:14px;">Select your assessment:</p>
+      <button class="test-btn pre" onclick="startTest('pre')">📝 Pre-Assessment</button>
+      <button class="test-btn post" onclick="startTest('post')">📝 Post-Assessment</button>
+      <div class="instructions"><strong>📝 Remember:</strong>Show all your work on paper!</div>
+    </div>
+  </div>
+  <script>
+    const SCHOOL = {
+      key: 'johnson',
+      defaultWebhook: 'https://script.google.com/macros/s/AKfycbwgbkDMLWpZf8xT2am8cl1bCdNLC6zGjHdpioTajnKIaGYplR6-DdpkDDI8-J5Cn8jqDA/exec'
+    };
+    function getConfig() {
+      const s = localStorage.getItem('config_' + SCHOOL.key);
+      if (s) { const p = JSON.parse(s); return { WEBHOOK_URL: p.webhookUrl || SCHOOL.defaultWebhook }; }
+      return { WEBHOOK_URL: SCHOOL.defaultWebhook };
+    }
+    const CONFIG = getConfig();
+    let currentStudent = null, rosterData = [];
+    
+    async function loadRoster() {
+      try {
+        const r = await fetch(CONFIG.WEBHOOK_URL + '?action=getRoster');
+        const d = await r.json();
+        if (d.error) throw new Error(d.error);
+        if (!d.students?.length) throw new Error('No students');
+        rosterData = d.students;
+        populateTeachers();
+      } catch (e) { showError('Failed to load roster'); }
+    }
+    function populateTeachers() {
+      const s = document.getElementById('teacherSelect');
+      const t = [...new Set(rosterData.map(x => x.teacher))].filter(x => x).sort();
+      s.innerHTML = '<option value="">-- Select Your Teacher --</option>';
+      t.forEach(x => { const o = document.createElement('option'); o.value = x; o.textContent = x; s.appendChild(o); });
+    }
+    function loadStudentsByTeacher() {
+      const t = document.getElementById('teacherSelect').value;
+      const s = document.getElementById('studentSelect');
+      s.innerHTML = '<option value="">-- Select Your Name --</option>';
+      s.disabled = !t;
+      document.getElementById('continueBtn').disabled = true;
+      if (t) rosterData.filter(x => x.teacher === t).sort((a,b) => a.lastName.localeCompare(b.lastName)).forEach(x => {
+        const o = document.createElement('option'); o.value = x.studentId;
+        o.textContent = x.lastName + ', ' + x.firstName; o.dataset.student = JSON.stringify(x); s.appendChild(o);
+      });
+    }
+    function checkSelection() { document.getElementById('continueBtn').disabled = !document.getElementById('studentSelect').value; }
+    function showWelcome() {
+      const o = document.getElementById('studentSelect').selectedOptions[0];
+      if (!o?.dataset?.student) return;
+      currentStudent = JSON.parse(o.dataset.student);
+      document.getElementById('studentName').textContent = currentStudent.firstName + ' ' + currentStudent.lastName;
+      document.getElementById('studentGrade').textContent = 'Grade ' + currentStudent.grade;
+      document.getElementById('studentTeacher').textContent = currentStudent.teacher;
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('welcomeSection').classList.add('active');
+    }
+    function showError(m) { const e = document.getElementById('errorMsg'); e.textContent = m; e.classList.add('active'); }
+    function startTest(v) {
+      if (!currentStudent) return;
+      sessionStorage.setItem('currentStudent', JSON.stringify(currentStudent));
+      sessionStorage.setItem('webhookUrl', CONFIG.WEBHOOK_URL);
+      const g = currentStudent.grade.toString().replace(/[^56]/g, '');
+      if (g === '5' || g === '6') window.location.href = './' + g + 'th/' + v + '/';
+      else alert('Invalid grade');
+    }
+    document.addEventListener('DOMContentLoaded', loadRoster);
+  </script>
+</body>
+</html>

@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Grading Portal - Cooper Math Assessment</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+    }
+    
+    .school-banner {
+      background: #1e3a5f; color: white;
+      padding: 10px 16px; font-weight: 700; font-size: 13px;
+      text-align: center; letter-spacing: 0.5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+      color: white;
+      padding: 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    .header h1 { font-size: 24px; font-weight: 700; }
+    
+    .header-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .header select, .header button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .header select {
+      border: 2px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.1);
+      color: white;
+      min-width: 150px;
+    }
+    
+    .header select option { color: #1e3a5f; background: white; }
+    
+    .btn-refresh {
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.3);
+      color: white;
+      cursor: pointer;
+    }
+    
+    .btn-refresh:hover { background: rgba(255,255,255,0.3); }
+    
+    .btn-csv {
+      background: #10b981;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    
+    .btn-csv:hover { background: #059669; }
+    
+    .btn-fill {
+      background: #8b5cf6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .btn-fill:hover { background: #7c3aed; }
+    
+    .btn-help {
+      background: #f59e0b;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .btn-help:hover { background: #d97706; }
+
+    /* Help Modal */
+    .help-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .help-modal.active { display: flex; }
+    
+    .help-content {
+      background: white;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    
+    .help-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .help-header h2 { margin: 0; color: #1e3a5f; }
+    
+    .help-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #64748b;
+    }
+    
+    .help-body {
+      padding: 24px;
+      overflow-x: hidden;
+      word-wrap: break-word;
+    }
+    
+    .help-step {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .help-step:last-child { border-bottom: none; }
+    
+    .step-number {
+      width: 32px;
+      height: 32px;
+      background: #3b82f6;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    
+    .step-content h3 {
+      margin: 0 0 8px 0;
+      color: #1e3a5f;
+      font-size: 16px;
+    }
+    
+    .step-content p {
+      margin: 0;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .step-content code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+    
+    .mapping-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+      table-layout: fixed;
+    }
+    
+    .mapping-table th, .mapping-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border: 1px solid #e2e8f0;
+      word-wrap: break-word;
+    }
+    
+    .mapping-table th {
+      background: #f8fafc;
+      font-weight: 600;
+    }
+    
+    /* Fill Dialog */
+    .fill-dialog {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      z-index: 2000;
+      min-width: 300px;
+    }
+    
+    .fill-dialog.active { display: block; }
+    
+    .fill-dialog h3 {
+      margin-bottom: 16px;
+      color: #1e3a5f;
+    }
+    
+    .fill-dialog label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #334155;
+    }
+    
+    .fill-dialog select,
+    .fill-dialog input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    
+    .fill-dialog-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    
+    .fill-dialog-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 1999;
+    }
+    
+    .fill-dialog-overlay.active { display: block; }
+    
+    .stats-bar {
+      background: white;
+      padding: 16px 32px;
+      display: flex;
+      gap: 32px;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    
+    .stat { display: flex; align-items: center; gap: 8px; }
+    .stat-label { color: #64748b; font-size: 13px; }
+    .stat-value { font-weight: 700; font-size: 18px; color: #1e3a5f; }
+    .stat-value.graded { color: #10b981; }
+    .stat-value.pending { color: #f59e0b; }
+    
+    .main { padding: 24px 32px; }
+    
+    .table-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: calc(100vh - 220px);
+    }
+    
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f8fafc;
+    }
+    
+    th {
+      background: #f8fafc;
+      padding: 14px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    
+    th.center { text-align: center; }
+    
+    /* Lock button for QAP */
+    .lock-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      margin-left: 4px;
+      opacity: 0.5;
+    }
+    
+    .lock-btn:hover { opacity: 1; }
+    .lock-btn.locked { opacity: 1; }
+    
+    .score-input.locked {
+      background: #d1fae5 !important;
+      border-color: #10b981 !important;
+      pointer-events: none;
+    }
+    
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    
+    tr:hover { background: #f8fafc; }
+    
+    .student-name { font-weight: 600; color: #1e3a5f; }
+    
+    .student-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #64748b;
+    }
+    
+    .time-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #64748b;
+    }
+    
+    .time-cell.quick { color: #ef4444; }
+    .time-cell.thorough { color: #10b981; }
+    
+    .score-input {
+      width: 60px;
+      padding: 8px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .score-input:focus {
+      border-color: #3b82f6;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    
+    .score-input.auto { background: #f0fdf4; border-color: #86efac; }
+    .score-input.work { background: #fef3c7; border-color: #fcd34d; }
+    .score-input.grit { background: #e0e7ff; border-color: #a5b4fc; }
+    
+    .total-cell {
+      font-weight: 700;
+      font-size: 16px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .total-cell.ms { color: #10b981; }
+    .total-cell.as { color: #f59e0b; }
+    .total-cell.ny { color: #ef4444; }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .status-badge.complete { background: #d1fae5; color: #065f46; }
+    .status-badge.pending { background: #fef3c7; color: #92400e; }
+    .status-badge.not-started { background: #fee2e2; color: #991b1b; }
+    
+    .empty-state {
+      text-align: center;
+      padding: 64px 32px;
+      color: #64748b;
+    }
+    
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+    
+    .loading-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .loading-overlay.hidden { display: none; }
+    
+    .action-btn {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 0 2px;
+      transition: all 0.2s;
+    }
+    
+    .view-btn { background: #e0e7ff; }
+    .view-btn:hover { background: #c7d2fe; }
+    
+    .retest-btn { background: #fef3c7; }
+    .retest-btn:hover { background: #fde68a; }
+    
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-overlay.active { display: flex; }
+    
+    .modal {
+      background: white;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    }
+    
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-header h3 { font-size: 18px; color: #1e3a5f; }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #64748b;
+    }
+    
+    .modal-body { padding: 24px; }
+    
+    .question-section {
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
+    .question-header {
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .question-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .question-header strong {
+      display: block;
+      color: #1e3a5f;
+      font-size: 14px;
+    }
+    
+    .question-subtitle {
+      color: #64748b;
+      font-size: 12px;
+    }
+    
+    .section-score {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .score-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-right: 4px;
+    }
+    
+    .parts-container { padding: 8px; }
+    
+    .part-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 2px;
+    }
+    
+    .part-row:hover { background: #f8fafc; }
+    
+    .part-label {
+      font-weight: 500;
+      color: #334155;
+      font-size: 13px;
+    }
+    
+    .part-answers {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .student-answer {
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .student-answer.empty {
+      background: #f1f5f9;
+      color: #94a3b8;
+      font-style: italic;
+    }
+    
+    .correct-answer {
+      color: #059669;
+      font-size: 12px;
+    }
+    
+    .wrong-answer {
+      color: #dc2626;
+      font-size: 12px;
+    }
+    
+    .score-btn {
+      width: 32px;
+      height: 32px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      background: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    
+    .score-btn:hover { border-color: #94a3b8; }
+    
+    .score-btn.active.incorrect {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #dc2626;
+    }
+    
+    .score-btn.active.partial {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #d97706;
+    }
+    
+    .score-btn.active.correct {
+      background: #d1fae5;
+      border-color: #059669;
+      color: #059669;
+    }
+    
+    .modal-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #64748b;
+    }
+    
+    .warning-text { color: #dc2626; }
+    
+    .modal-total {
+      flex: 1;
+      font-size: 14px;
+      color: #334155;
+    }
+    
+    .modal-total strong {
+      color: #1e3a5f;
+      font-size: 16px;
+    }
+    
+    .answer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .answer-row:last-child { border-bottom: none; }
+    
+    .answer-label { font-weight: 500; color: #334155; }
+    
+    .answer-value {
+      font-family: 'JetBrains Mono', monospace;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 6px;
+      max-width: 200px;
+      word-break: break-all;
+    }
+    
+    .answer-value.correct { background: #d1fae5; color: #065f46; }
+    .answer-value.incorrect { background: #fee2e2; color: #991b1b; }
+    .answer-value.empty { background: #f1f5f9; color: #94a3b8; font-style: italic; }
+    
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    
+    .modal-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .modal-btn-secondary {
+      background: white;
+      border: 2px solid #e2e8f0;
+      color: #64748b;
+    }
+    
+    .modal-btn-primary {
+      background: #3b82f6;
+      border: none;
+      color: white;
+    }
+    
+    /* Password Protection */
+    .password-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .password-overlay.hidden { display: none; }
+    
+    .password-box {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      max-width: 400px;
+      width: 90%;
+    }
+    
+    .password-box h2 {
+      margin-bottom: 8px;
+      color: #1e3a5f;
+    }
+    
+    .password-box p {
+      color: #64748b;
+      margin-bottom: 24px;
+    }
+    
+    .password-box input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+    
+    .password-box input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    
+    .password-box button {
+      width: 100%;
+      padding: 14px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .password-box button:hover {
+      background: #2563eb;
+    }
+    
+    .password-box .error-msg {
+      color: #dc2626;
+      margin-top: 16px;
+      margin-bottom: 0;
+    }
+    
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    .keyboard-hint {
+      background: #1e3a5f;
+      color: white;
+      padding: 8px 16px;
+      font-size: 12px;
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .keyboard-hint kbd {
+      background: rgba(255,255,255,0.2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .focus-lost {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #64748b;
+    }
+    
+    .focus-lost.warning { color: #f59e0b; font-weight: 600; }
+    .focus-lost.alert { color: #ef4444; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="school-banner">📍 COOPER UPPER ELEMENTARY</div>
+  
+  <!-- Password Protection -->
+  <div class="password-overlay" id="passwordOverlay">
+    <div class="password-box">
+      <h2>🔒 Teacher Portal</h2>
+      <p>Enter the teacher password to continue</p>
+      <input type="password" id="passwordInput" placeholder="Password" onkeydown="if(event.key==='Enter')checkPassword()">
+      <button onclick="checkPassword()">Enter</button>
+      <p class="error-msg" id="passwordError"></p>
+    </div>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+  </div>
+  
+  <!-- Answer Details Modal -->
+  <div class="modal-overlay" id="answerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Student Answers</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Filled by JavaScript -->
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="header">
+    <h1>📊 Teacher Grading Portal</h1>
+    <div class="header-controls">
+      <select id="teacherSelect" onchange="onTeacherChange()">
+        <option value="">-- Select Teacher --</option>
+      </select>
+      <select id="gradeSelect" onchange="loadData()" style="display:none;">
+        <option value="5">5th Grade</option>
+        <option value="6">6th Grade</option>
+      </select>
+      <select id="versionSelect" onchange="loadData()">
+        <option value="PRE">Pre-Assessment</option>
+        <option value="POST">Post-Assessment</option>
+      </select>
+      <select id="sortSelect" onchange="sortAndRender()">
+        <option value="name">Sort: A-Z</option>
+        <option value="submitted">Sort: Submitted</option>
+      </select>
+      <button class="btn-refresh" onclick="loadData()">🔄 Refresh</button>
+      <button class="btn-fill" onclick="showFillDialog()">⬇️ Fill Blanks</button>
+      <button class="btn-csv" onclick="downloadCSV()">📥 Download CSV</button>
+      <button class="btn-help" onclick="showInstructions()">❓ Upload Help</button>
+    </div>
+  </div>
+  
+  <div class="keyboard-hint">
+    <span><kbd>Tab</kbd> Next field</span>
+    <span><kbd>Shift+Tab</kbd> Previous field</span>
+    <span><kbd>Enter</kbd> Save & next row</span>
+    <span id="saveStatus">✓ Scores auto-save to cloud</span>
+  </div>
+  
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="stat-label">Total Students:</span>
+      <span class="stat-value" id="statTotal">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Submitted:</span>
+      <span class="stat-value" id="statSubmitted">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Graded:</span>
+      <span class="stat-value graded" id="statGraded">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Pending:</span>
+      <span class="stat-value pending" id="statPending">0</span>
+    </div>
+  </div>
+  
+  <div class="main">
+    <!-- Fill Blanks Dialog -->
+    <div class="fill-dialog-overlay" id="fillOverlay" onclick="hideFillDialog()"></div>
+    <div class="fill-dialog" id="fillDialog">
+      <h3>⬇️ Fill Blank Cells</h3>
+      <label>Column:</label>
+      <select id="fillColumn">
+        <option value="autoScore">QAP (0-6)</option>
+        <option value="work">QMP (0-12)</option>
+        <option value="grit">QPe (0-2)</option>
+      </select>
+      <label>Value to fill:</label>
+      <input type="number" id="fillValue" min="0" max="12" placeholder="Enter value">
+      <div class="fill-dialog-buttons">
+        <button class="modal-btn modal-btn-secondary" onclick="hideFillDialog()">Cancel</button>
+        <button class="modal-btn modal-btn-primary" onclick="executeFillBlanks()">Fill Blanks</button>
+      </div>
+    </div>
+    
+    <!-- Upload Help Modal -->
+    <div class="help-modal" id="helpModal">
+      <div class="help-content">
+        <div class="help-header">
+          <h2>📤 How to Upload to Illuminate</h2>
+          <button class="help-close" onclick="hideInstructions()">×</button>
+        </div>
+        <div class="help-body">
+          <div class="help-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Download the CSV</h3>
+              <p>Click the green <strong>📥 Download CSV</strong> button above. This will download a file with all graded students.</p>
+            </div>
+          </div>
+          
+          <div class="help-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>Open Illuminate</h3>
+              <p>Go to your assessment: <strong>25-26 Riley SI Math 5th/6th PRE</strong> (or POST)</p>
+              <p>Click <strong>Administer</strong> → <strong>Import</strong></p>
+            </div>
+          </div>
+          
+          <div class="help-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h3>Upload the CSV</h3>
+              <p>Set delimiter to <code>Comma (,)</code> and click <strong>Choose File</strong> to select your downloaded CSV.</p>
+              <p>Click <strong>Upload</strong>.</p>
+            </div>
+          </div>
+          
+          <div class="help-step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <h3>Map the Columns</h3>
+              <p>Match the columns like this:</p>
+              <table class="mapping-table">
+                <tr>
+                  <th>Illuminate Field</th>
+                  <th>Select</th>
+                </tr>
+                <tr>
+                  <td>Student ID Column</td>
+                  <td><code>ID</code></td>
+                </tr>
+                <tr>
+                  <td>Date Taken Column</td>
+                  <td><code>Date taken</code></td>
+                </tr>
+                <tr>
+                  <td>First Response Column</td>
+                  <td><code>QMP</code></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+          
+          <div class="help-step">
+            <div class="step-number">5</div>
+            <div class="step-content">
+              <h3>Import</h3>
+              <p>Click <strong>Import</strong> and you're done! Scores will appear in Illuminate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>ID</th>
+            <th class="center">Time</th>
+            <th class="center">Focus</th>
+            <th class="center">QAP (0-6) <button class="lock-btn" id="lockQAP" onclick="toggleLockQAP()" title="Lock QAP column">🔓</button></th>
+            <th class="center">QMP (0-12)</th>
+            <th class="center">QPe (0-2)</th>
+            <th class="center">Total</th>
+            <th class="center">Status</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="icon">📋</div>
+        <p>Select a teacher to view student submissions.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // CONFIGURATION
+    const SCHOOL_KEY = 'cooper';
+    const DEFAULT_CONFIG = {
+      ROSTER_SHEET_ID: '19peP03SBfk3ouy5slqvH7QEFBPnKrTpwAGmm4QhowM0',
+      WEBHOOK_URL: 'https://script.google.com/macros/s/AKfycbwgbkDMLWpZf8xT2am8cl1bCdNLC6zGjHdpioTajnKIaGYplR6-DdpkDDI8-J5Cn8jqDA/exec',
+      TEACHER_PASSWORD: '15555henryruff'
+    };
+    
+    function getSchoolConfig() {
+      const saved = localStorage.getItem('config_' + SCHOOL_KEY);
+      if (saved) {
+        const p = JSON.parse(saved);
+        return {
+          ROSTER_SHEET_ID: p.rosterId || DEFAULT_CONFIG.ROSTER_SHEET_ID,
+          WEBHOOK_URL: p.webhookUrl || DEFAULT_CONFIG.WEBHOOK_URL,
+          TEACHER_PASSWORD: DEFAULT_CONFIG.TEACHER_PASSWORD
+        };
+      }
+      return DEFAULT_CONFIG;
+    }
+    
+    const CONFIG = getSchoolConfig();
+    
+    let rosterData = [];
+    let submissionData = [];
+    let teacherGrades = {};
+    let qapLocked = false;
+    
+    // =====================================================
+    // PASSWORD PROTECTION
+    // =====================================================
+    function checkPassword() {
+      const input = document.getElementById('passwordInput').value.toLowerCase();
+      if (input === CONFIG.TEACHER_PASSWORD.toLowerCase()) {
+        document.getElementById('passwordOverlay').classList.add('hidden');
+        sessionStorage.setItem('teacherAuth', 'true');
+        initializePortal();
+      } else {
+        document.getElementById('passwordError').textContent = 'Incorrect password';
+        document.getElementById('passwordInput').value = '';
+      }
+    }
+    
+    // =====================================================
+    // INITIALIZATION
+    // =====================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check if already authenticated this session
+      if (sessionStorage.getItem('teacherAuth') === 'true') {
+        document.getElementById('passwordOverlay').classList.add('hidden');
+        initializePortal();
+      } else {
+        document.getElementById('passwordInput').focus();
+      }
+    });
+    
+    async function initializePortal() {
+      await loadRoster();
+      loadLocalGrades();
+      hideLoading();
+    }
+    
+    async function loadRoster() {
+      try {
+        const response = await fetch(`${CONFIG.WEBHOOK_URL}?action=getRoster`);
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        
+        if (data.students) {
+          rosterData = data.students;
+          populateTeacherDropdown();
+        }
+      } catch (err) {
+        console.error('Roster load error:', err);
+        alert('Failed to load roster: ' + err.message);
+      }
+    }
+    
+    // Store teacher -> grade mapping
+    let teacherGradeMap = {};
+    
+    function populateTeacherDropdown() {
+      const select = document.getElementById('teacherSelect');
+      const teachers = [...new Set(rosterData.map(s => s.teacher))].sort();
+      
+      // Build teacher -> grade mapping
+      teacherGradeMap = {};
+      rosterData.forEach(s => {
+        if (!teacherGradeMap[s.teacher]) {
+          teacherGradeMap[s.teacher] = s.grade.toString().replace(/[^56]/g, '');
+        }
+      });
+      
+      select.innerHTML = '<option value="">-- Select Teacher --</option>';
+      teachers.forEach(teacher => {
+        const opt = document.createElement('option');
+        opt.value = teacher;
+        const grade = teacherGradeMap[teacher] || '?';
+        opt.textContent = `${teacher} (${grade}th)`;
+        select.appendChild(opt);
+      });
+    }
+    
+    function onTeacherChange() {
+      const teacher = document.getElementById('teacherSelect').value;
+      if (teacher && teacherGradeMap[teacher]) {
+        document.getElementById('gradeSelect').value = teacherGradeMap[teacher];
+      }
+      loadData();
+    }
+    
+    // =====================================================
+    // LOAD DATA
+    // =====================================================
+    async function loadData() {
+      const teacher = document.getElementById('teacherSelect').value;
+      const version = document.getElementById('versionSelect').value;
+      const grade = document.getElementById('gradeSelect').value;
+      
+      if (!teacher) {
+        document.getElementById('tableBody').innerHTML = '';
+        document.getElementById('emptyState').style.display = 'block';
+        updateStats(0, 0, 0, 0);
+        return;
+      }
+      
+      document.getElementById('emptyState').style.display = 'none';
+      showLoading();
+      
+      // Get students for this teacher + grade from roster
+      const students = rosterData.filter(s => 
+        s.teacher.toUpperCase() === teacher.toUpperCase() && 
+        s.grade.toString().includes(grade)
+      ).sort((a, b) => a.lastName.localeCompare(b.lastName));
+      
+      // Fetch actual submissions from Google Sheet
+      let submissions = [];
+      try {
+        const url = `${CONFIG.WEBHOOK_URL}?action=getSubmissions&grade=${grade}&version=${version}&teacher=${encodeURIComponent(teacher)}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        if (data.submissions) {
+          submissions = data.submissions;
+        }
+        console.log('Fetched submissions:', submissions.length);
+      } catch (err) {
+        console.error('Failed to fetch submissions:', err);
+      }
+      
+      // Create lookup of submissions by student ID
+      const submissionMap = {};
+      submissions.forEach(sub => {
+        submissionMap[sub.studentId] = sub;
+      });
+      
+      // Merge roster with submissions
+      submissionData = students.map(s => {
+        const sub = submissionMap[s.studentId];
+        if (sub) {
+          const isSubmitted = sub.status === 'Submitted' || sub.status === 'Graded';
+          return {
+            ...s,
+            version,
+            submitted: isSubmitted,
+            autoScore: isSubmitted ? (sub.autoScore || null) : null,
+            workScore: sub.workScore || null,
+            gritScore: sub.gritScore || null,
+            timeElapsed: isSubmitted ? (sub.timeElapsed || null) : null,
+            focusLost: isSubmitted ? (sub.focusLost || 0) : 0,
+            timestamp: sub.timestamp || null,
+            status: sub.status || 'Not Started'
+          };
+        } else {
+          return {
+            ...s,
+            version,
+            submitted: false,
+            autoScore: null,
+            workScore: null,
+            gritScore: null,
+            timeElapsed: null,
+            focusLost: 0,
+            timestamp: null,
+            status: 'Not Started'
+          };
+        }
+      });
+      
+      // Clear stale localStorage data for students who are no longer submitted
+      // This prevents old cached scores from showing after a test reset
+      submissionData.forEach(student => {
+        const key = `${student.studentId}_${version}`;
+        if (!student.submitted && teacherGrades[key]) {
+          // Student is not submitted but we have cached grades - clear them
+          delete teacherGrades[key];
+        }
+      });
+      saveLocalGrades();
+      
+      renderTable();
+      hideLoading();
+    }
+    
+    // =====================================================
+    // SORT AND RENDER
+    // =====================================================
+    function sortAndRender() {
+      const sortBy = document.getElementById('sortSelect').value;
+      
+      if (sortBy === 'name') {
+        submissionData.sort((a, b) => a.lastName.localeCompare(b.lastName));
+      } else if (sortBy === 'submitted') {
+        // Sort by timestamp, submitted first, then alphabetically
+        submissionData.sort((a, b) => {
+          if (a.timestamp && !b.timestamp) return -1;
+          if (!a.timestamp && b.timestamp) return 1;
+          if (a.timestamp && b.timestamp) {
+            return new Date(b.timestamp) - new Date(a.timestamp); // Most recent first
+          }
+          return a.lastName.localeCompare(b.lastName);
+        });
+      }
+      
+      renderTable();
+    }
+    
+    // =====================================================
+    // RENDER TABLE
+    // =====================================================
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      const version = document.getElementById('versionSelect').value;
+      
+      let submitted = 0, graded = 0, pending = 0;
+      
+      tbody.innerHTML = submissionData.map((student, idx) => {
+        const key = `${student.studentId}_${version}`;
+        const savedGrades = teacherGrades[key] || {};
+        
+        // Use saved local grades first, then sheet data, then empty
+        const autoScore = savedGrades.autoScore ?? student.autoScore ?? '';
+        const workScore = savedGrades.work ?? student.workScore ?? '';
+        const gritScore = savedGrades.grit ?? student.gritScore ?? '';
+        
+        const auto = parseFloat(autoScore) || 0;
+        const work = parseFloat(workScore) || 0;
+        const grit = parseFloat(gritScore) || 0;
+        const total = auto + work + grit;
+        
+        // Check if all scores have values (not empty string and not undefined/null)
+        const hasAuto = autoScore !== '' && autoScore !== null && autoScore !== undefined;
+        const hasWork = workScore !== '' && workScore !== null && workScore !== undefined;
+        const hasGrit = gritScore !== '' && gritScore !== null && gritScore !== undefined;
+        const hasTotal = hasAuto && hasWork && hasGrit;
+        
+        if (student.submitted) submitted++;
+        if (hasTotal) graded++;
+        else if (student.submitted) pending++;
+        
+        let timeClass = '';
+        if (student.timeElapsed) {
+          const mins = student.timeElapsed / 60;
+          if (mins < 5) timeClass = 'quick';
+          else if (mins > 15) timeClass = 'thorough';
+        }
+        
+        let focusClass = '';
+        if (student.focusLost >= 5) focusClass = 'alert';
+        else if (student.focusLost >= 2) focusClass = 'warning';
+        
+        let totalClass = '';
+        if (hasTotal) {
+          // 20 points max: 80%=16, 50%=10
+          if (total >= 16) totalClass = 'ms';      // Green: 80-100%
+          else if (total >= 10) totalClass = 'as'; // Yellow: 50-79%
+          else totalClass = 'ny';                  // Red: 0-49%
+        }
+        
+        let statusHtml = '<span class="status-badge not-started">Not Started</span>';
+        if (hasTotal) statusHtml = '<span class="status-badge complete">Complete</span>';
+        else if (student.submitted) statusHtml = '<span class="status-badge pending">Needs Grading</span>';
+        
+        return `
+          <tr data-id="${student.studentId}" data-key="${key}">
+            <td class="student-name">${student.lastName}, ${student.firstName}</td>
+            <td class="student-id">${student.studentId}</td>
+            <td class="time-cell ${timeClass}">${student.timeElapsed ? formatTime(student.timeElapsed) : '—'}</td>
+            <td class="focus-lost ${focusClass}">${student.focusLost || '—'}</td>
+            <td style="text-align: center;">
+              <input type="number" class="score-input auto" min="0" max="6" step="1"
+                     value="${autoScore}" data-field="autoScore" data-key="${key}"
+                     onchange="saveGrade(this)">
+            </td>
+            <td style="text-align: center;">
+              <input type="number" class="score-input work" min="0" max="12" step="1"
+                     value="${workScore}" data-field="work" data-key="${key}"
+                     onchange="saveGrade(this)" onkeydown="handleKeydown(event, this)">
+            </td>
+            <td style="text-align: center;">
+              <input type="number" class="score-input grit" min="0" max="2" step="1"
+                     value="${gritScore}" data-field="grit" data-key="${key}"
+                     onchange="saveGrade(this)" onkeydown="handleKeydown(event, this)">
+            </td>
+            <td class="total-cell ${totalClass}" style="text-align: center;">
+              ${hasTotal ? total : '—'}
+            </td>
+            <td style="text-align: center;">${statusHtml}</td>
+            <td style="text-align: center;">
+              ${student.submitted ? `<button class="action-btn view-btn" onclick="viewAnswers('${student.studentId}')" title="View Answers" tabindex="-1">📋</button>` : ''}
+              ${student.submitted ? `<button class="action-btn retest-btn" onclick="allowRetest('${student.studentId}')" title="Allow Retest" tabindex="-1">🔄</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      
+      updateStats(submissionData.length, submitted, graded, pending);
+    }
+    
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    function updateStats(total, submitted, graded, pending) {
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statSubmitted').textContent = submitted;
+      document.getElementById('statGraded').textContent = graded;
+      document.getElementById('statPending').textContent = pending;
+    }
+    
+    // =====================================================
+    // SAVE GRADES
+    // =====================================================
+    // Debounce timer for cloud saves
+    let cloudSaveTimeout = null;
+    let pendingCloudSaves = {};
+    
+    function updateSaveStatus(status) {
+      const el = document.getElementById('saveStatus');
+      if (!el) return;
+      if (status === 'saving') {
+        el.textContent = '☁️ Saving...';
+        el.style.color = '#f59e0b';
+      } else if (status === 'saved') {
+        el.textContent = '✓ Saved to cloud';
+        el.style.color = '#10b981';
+      } else if (status === 'error') {
+        el.textContent = '⚠️ Save failed - will retry';
+        el.style.color = '#ef4444';
+      }
+    }
+    
+    function saveGrade(input) {
+      const key = input.dataset.key;
+      const field = input.dataset.field;
+      
+      if (!teacherGrades[key]) teacherGrades[key] = {};
+      teacherGrades[key][field] = input.value;
+      
+      saveLocalGrades();
+      
+      // Queue cloud save (debounced - waits 2 seconds after last edit)
+      pendingCloudSaves[key] = teacherGrades[key];
+      if (cloudSaveTimeout) clearTimeout(cloudSaveTimeout);
+      updateSaveStatus('saving');
+      cloudSaveTimeout = setTimeout(saveToCloud, 2000);
+      
+      // Update just the total for this row instead of re-rendering everything
+      const row = input.closest('tr');
+      if (row) {
+        updateRowTotal(row, key);
+      }
+    }
+    
+    async function saveToCloud() {
+      const version = document.getElementById('versionSelect').value;
+      const grade = document.getElementById('gradeSelect').value;
+      
+      let allSuccess = true;
+      
+      // Send all pending saves
+      for (const [key, grades] of Object.entries(pendingCloudSaves)) {
+        const studentId = key.split('_')[0];
+        try {
+          await fetch(CONFIG.WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'saveTeacherGrades',
+              studentId: studentId,
+              grade: grade,
+              version: version,
+              workScore: grades.work || '',
+              gritScore: grades.grit || '',
+              autoScore: grades.autoScore || ''
+            })
+          });
+          console.log('Saved to cloud:', studentId);
+        } catch (e) {
+          console.error('Cloud save failed:', studentId, e);
+          allSuccess = false;
+        }
+      }
+      pendingCloudSaves = {};
+      updateSaveStatus(allSuccess ? 'saved' : 'error');
+    }
+    
+    function updateRowTotal(row, key) {
+      const grades = teacherGrades[key] || {};
+      const studentId = row.dataset.id;
+      const student = submissionData.find(s => s.studentId === studentId);
+      
+      const autoScore = grades.autoScore ?? student?.autoScore ?? '';
+      const workScore = grades.work ?? student?.workScore ?? '';
+      const gritScore = grades.grit ?? student?.gritScore ?? '';
+      
+      const auto = parseFloat(autoScore) || 0;
+      const work = parseFloat(workScore) || 0;
+      const grit = parseFloat(gritScore) || 0;
+      const total = auto + work + grit;
+      
+      const hasAuto = autoScore !== '' && autoScore !== null && autoScore !== undefined;
+      const hasWork = workScore !== '' && workScore !== null && workScore !== undefined;
+      const hasGrit = gritScore !== '' && gritScore !== null && gritScore !== undefined;
+      const hasTotal = hasAuto && hasWork && hasGrit;
+      
+      // Update total cell
+      const totalCell = row.querySelector('.total-cell');
+      if (totalCell) {
+        totalCell.textContent = hasTotal ? total : '—';
+        totalCell.className = 'total-cell';
+        if (hasTotal) {
+          // 20 points max: 80%=16, 50%=10
+          if (total >= 16) totalCell.classList.add('ms');      // Green
+          else if (total >= 10) totalCell.classList.add('as'); // Yellow
+          else totalCell.classList.add('ny');                  // Red
+        }
+      }
+      
+      // Update status badge
+      const statusCell = row.querySelectorAll('td')[8]; // 9th column (0-indexed)
+      if (statusCell) {
+        if (hasTotal) {
+          statusCell.innerHTML = '<span class="status-badge complete">Complete</span>';
+        } else if (student?.submitted) {
+          statusCell.innerHTML = '<span class="status-badge pending">Needs Grading</span>';
+        }
+      }
+    }
+    
+    function handleKeydown(event, input) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const row = input.closest('tr');
+        const nextRow = row.nextElementSibling;
+        if (nextRow) {
+          const nextInput = nextRow.querySelector('.score-input.work');
+          if (nextInput) {
+            nextInput.focus();
+            nextInput.select();
+          }
+        }
+      }
+      
+      // Tab handling - skip locked QAP
+      if (event.key === 'Tab' && !event.shiftKey && qapLocked) {
+        const currentField = input.dataset.field;
+        if (currentField === 'grit') {
+          // Moving to next row's QAP, but it's locked, so skip to QMP
+          event.preventDefault();
+          const row = input.closest('tr');
+          const nextRow = row.nextElementSibling;
+          if (nextRow) {
+            const nextInput = nextRow.querySelector('.score-input.work');
+            if (nextInput) {
+              nextInput.focus();
+              nextInput.select();
+            }
+          }
+        }
+      }
+    }
+    
+    function toggleLockQAP() {
+      qapLocked = !qapLocked;
+      const btn = document.getElementById('lockQAP');
+      btn.textContent = qapLocked ? '🔒' : '🔓';
+      btn.classList.toggle('locked', qapLocked);
+      
+      // Update all QAP inputs
+      document.querySelectorAll('.score-input.auto').forEach(input => {
+        input.classList.toggle('locked', qapLocked);
+        input.tabIndex = qapLocked ? -1 : 0;
+      });
+    }
+    
+    // Fill Blanks Dialog
+    function showFillDialog() {
+      document.getElementById('fillOverlay').classList.add('active');
+      document.getElementById('fillDialog').classList.add('active');
+      document.getElementById('fillValue').value = '';
+      document.getElementById('fillValue').focus();
+    }
+    
+    function hideFillDialog() {
+      document.getElementById('fillOverlay').classList.remove('active');
+      document.getElementById('fillDialog').classList.remove('active');
+    }
+    
+    function executeFillBlanks() {
+      const column = document.getElementById('fillColumn').value;
+      const value = document.getElementById('fillValue').value;
+      
+      if (value === '') {
+        alert('Please enter a value');
+        return;
+      }
+      
+      // Map column to CSS class
+      const classMap = {
+        'autoScore': 'auto',
+        'work': 'work', 
+        'grit': 'grit'
+      };
+      
+      const inputClass = classMap[column];
+      let filled = 0;
+      
+      document.querySelectorAll(`.score-input.${inputClass}`).forEach(input => {
+        // Only fill if blank and not locked
+        if (input.value === '' && !input.classList.contains('locked')) {
+          input.value = value;
+          const key = input.dataset.key;
+          if (!teacherGrades[key]) teacherGrades[key] = {};
+          teacherGrades[key][column] = value;
+          
+          const row = input.closest('tr');
+          if (row) {
+            updateRowTotal(row, key);
+          }
+          filled++;
+        }
+      });
+      
+      saveLocalGrades();
+      hideFillDialog();
+      
+      if (filled > 0) {
+        alert(`Filled ${filled} blank cells with ${value}`);
+      } else {
+        alert('No blank cells found in that column');
+      }
+    }
+    
+    // Upload Help Modal
+    function showInstructions() {
+      document.getElementById('helpModal').classList.add('active');
+    }
+    
+    function hideInstructions() {
+      document.getElementById('helpModal').classList.remove('active');
+    }
+    
+    function saveLocalGrades() {
+      localStorage.setItem('teacherGrades_SI', JSON.stringify(teacherGrades));
+    }
+    
+    function loadLocalGrades() {
+      const saved = localStorage.getItem('teacherGrades_SI');
+      if (saved) teacherGrades = JSON.parse(saved);
+    }
+    
+    // =====================================================
+    // CSV EXPORT - Illuminate Format
+    // =====================================================
+    function downloadCSV() {
+      const teacher = document.getElementById('teacherSelect').value;
+      const version = document.getElementById('versionSelect').value;
+      const grade = document.getElementById('gradeSelect').value;
+      
+      if (!teacher) {
+        alert('Please select a teacher first.');
+        return;
+      }
+      
+      // Header: ID, First name, Last name, Date taken, Version, QMP, QAP, QPe
+      const header = ['ID', 'First name', 'Last name', 'Date taken', 'Version', 'QMP', 'QAP', 'QPe'];
+      
+      const rows = submissionData.map(student => {
+        const key = `${student.studentId}_${version}`;
+        const localGrades = teacherGrades[key] || {};
+        
+        // Use local grades first, then sheet data
+        const auto = parseFloat(localGrades.autoScore ?? student.autoScore) || 0;
+        const work = parseFloat(localGrades.work ?? student.workScore) || 0;
+        const grit = parseFloat(localGrades.grit ?? student.gritScore) || 0;
+        
+        // Format date as YYYY-MM-DD
+        const dateTaken = student.timestamp 
+          ? new Date(student.timestamp).toISOString().split('T')[0]
+          : '';
+        
+        return [
+          student.studentId,
+          student.firstName,
+          student.lastName,
+          dateTaken,
+          '1',    // Version is always 1
+          work,   // QMP = Math Practices (Work)
+          auto,   // QAP = Answers/Procedures (Auto)
+          grit    // QPe = Perseverance (Grit)
+        ];
+      });
+      
+      const csv = [header, ...rows]
+        .map(row => row.map(cell => `"${cell}"`).join(','))
+        .join('\n');
+      
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SI_${grade}th_${version}_${teacher}_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    
+    function showLoading() {
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+    }
+    
+    function hideLoading() {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+    }
+    
+    // =====================================================
+    // VIEW STUDENT ANSWERS
+    // =====================================================
+    // Helper function to check if student answer matches correct answer
+    // Handles fractions, mixed numbers, decimals, dollar signs, multiple choice, equations
+    function checkAnswerMatch(studentAnswer, correctStr) {
+      const student = studentAnswer.toString().trim();
+      const studentLower = student.toLowerCase();
+      const correctOptions = correctStr.split(' or ').map(a => a.trim());
+      
+      // Convert any fraction/mixed number to decimal
+      const toDecimal = (str) => {
+        const s = str.toString().trim();
+        
+        // Already a number (handles 1.50, 1.5000, 3.250, etc.)
+        const num = parseFloat(s.replace(/[$,]/g, ''));
+        if (!isNaN(num) && /^[\d.$,]+$/.test(s.replace(/\s/g, ''))) {
+          return num;
+        }
+        
+        // Mixed number: "3 3/8" or "1 2/4" - works with any equivalent fraction
+        const mixed = s.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+        if (mixed) {
+          return parseInt(mixed[1]) + parseInt(mixed[2]) / parseInt(mixed[3]);
+        }
+        
+        // Simple fraction: "3/8" or "2/4"
+        const frac = s.match(/^(\d+)\/(\d+)$/);
+        if (frac) {
+          return parseInt(frac[1]) / parseInt(frac[2]);
+        }
+        
+        return null;
+      };
+      
+      // Normalize equation format for comparison
+      const normalizeEquation = (str) => {
+        return str.toLowerCase()
+          .replace(/\s+/g, '')           // Remove all spaces
+          .replace(/[x×\*]/g, '*')       // Normalize multiplication symbols
+          .replace(/(\d)\(([a-z])\)/g, '$1*$2')  // 2.5(m) -> 2.5*m
+          .replace(/(\d)([a-z])/g, '$1*$2');    // 2.5m -> 2.5*m
+      };
+      
+      const studentDecimal = toDecimal(student);
+      
+      // Special handling for Hank's answer - check FIRST before individual options
+      // Any value between 2 and 2.5 (exclusive) is correct
+      // Must check STRING first because parseFloat loses precision on edge cases
+      const isHankQuestion = correctStr.includes('2.25') && correctStr.includes('2.1');
+      if (isHankQuestion) {
+        const s = student.replace(/\s/g, '');
+        
+        // Check string patterns for edge cases that parseFloat would mangle
+        // "2.000...001" type answers (parseFloat makes these exactly 2, but they're > 2)
+        if (/^2\.0+[1-9]/.test(s)) return true;
+        
+        // "2.499...999" type answers (parseFloat makes these exactly 2.5, but they're < 2.5)
+        if (/^2\.4+9+$/.test(s) && s !== '2.5') return true;
+        
+        // Normal numeric check for everything else
+        if (studentDecimal !== null && studentDecimal > 2 && studentDecimal < 2.5) {
+          return true;
+        }
+      }
+      
+      for (const correct of correctOptions) {
+        const correctLower = correct.toLowerCase();
+        const correctDecimal = toDecimal(correct);
+        
+        // Direct match
+        if (studentLower === correctLower) return true;
+        
+        // Multiple choice - ONLY for single letters A-D (not numbers!)
+        if (/^[a-d]$/i.test(student) && correctLower.startsWith(studentLower)) return true;
+        
+        // Numeric comparison (handles 1.50 vs 1.5, 3.3750 vs 3.375, 1 2/4 vs 1.5, etc.)
+        if (studentDecimal !== null && correctDecimal !== null) {
+          if (Math.abs(studentDecimal - correctDecimal) < 0.001) {
+            return true;
+          }
+        }
+        
+        // Equation comparison (for c = 2.5m type answers)
+        if (correct.includes('m') && student.toLowerCase().includes('m')) {
+          // Check if they're equivalent equations
+          const normStudent = normalizeEquation(student);
+          const normCorrect = normalizeEquation(correct);
+          if (normStudent === normCorrect) return true;
+          
+          // Extract coefficient from equation like "2.5m", "2.5*m", "2 1/2 m", etc.
+          const extractCoeff = (eq) => {
+            const s = eq.toString().trim();
+            
+            // Mixed number with variable: "2 1/2 m" or "2 1/2 x m"
+            const mixedMatch = s.match(/^(\d+)\s+(\d+)\/(\d+)\s*[x×\*]?\s*m$/i);
+            if (mixedMatch) {
+              return parseInt(mixedMatch[1]) + parseInt(mixedMatch[2]) / parseInt(mixedMatch[3]);
+            }
+            
+            // Simple: "2.5m", "2.5*m", "2.5 x m"
+            const normalized = s.toLowerCase().replace(/\s+/g, '').replace(/[x×]/g, '*');
+            const match = normalized.match(/^([\d.]+)\*?m$/);
+            if (match) {
+              return parseFloat(match[1]);
+            }
+            
+            return null;
+          };
+          
+          const studentCoeff = extractCoeff(student);
+          const correctCoeff = extractCoeff(correct);
+          if (studentCoeff !== null && correctCoeff !== null && Math.abs(studentCoeff - correctCoeff) < 0.001) {
+            return true;
+          }
+        }
+      }
+      
+      return false;
+    }
+    
+    let currentModalStudent = null;
+    let currentModalAnswers = [];
+    let sectionScores = {}; // Track section scores (0, 1, or 2 per section)
+    let existingQapScore = null; // Track score entered before opening modal
+    
+    async function viewAnswers(studentId) {
+      const student = submissionData.find(s => s.studentId === studentId);
+      if (!student) return;
+      
+      currentModalStudent = student;
+      const version = document.getElementById('versionSelect').value;
+      const grade = document.getElementById('gradeSelect').value;
+      const key = `${studentId}_${version}`;
+      
+      document.getElementById('modalTitle').textContent = 
+        `${student.firstName} ${student.lastName} - Review Answers`;
+      
+      try {
+        const url = `${CONFIG.WEBHOOK_URL}?action=getStudentStatus&studentId=${studentId}&grade=${grade}&version=${version}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        currentModalAnswers = data.answers || [];
+        
+        // Load saved section scores or start fresh
+        const savedGrades = teacherGrades[key] || {};
+        sectionScores = savedGrades.sectionScores || {};
+        
+        // Track existing QAP score (from input field, saved grades, or student data)
+        const row = document.querySelector(`tr[data-id="${studentId}"]`);
+        const inputValue = row ? row.querySelector('.score-input.auto')?.value : null;
+        existingQapScore = inputValue || savedGrades.autoScore || student.autoScore || null;
+        if (existingQapScore !== null && existingQapScore !== '') {
+          existingQapScore = parseInt(existingQapScore);
+        }
+        
+        // Question structure for each grade (3 sections)
+        const questions = grade === '5' ? [
+          {
+            id: 'section1',
+            title: 'Question 1: Fred\'s Cookie Recipe',
+            subtitle: 'Recipe uses ¾ cup sugar per batch',
+            parts: [
+              { label: 'Part A: Double the recipe', answer: currentModalAnswers[0], correct: '1.5 or 1½ or 1 1/2 or 3/2' },
+              { label: 'Part B: 4½ batches', answer: currentModalAnswers[1], correct: '3.375 or 3⅜ or 3 3/8 or 27/8' },
+              { label: 'Part C: 9 batches', answer: currentModalAnswers[2], correct: '6.75 or 6¾ or 6 3/4 or 27/4' }
+            ]
+          },
+          {
+            id: 'section2',
+            title: 'Question 2: Cookie Distribution',
+            subtitle: '10 dozen = 120 cookies total',
+            parts: [
+              { label: 'Part A: Chocolate Chip (½)', answer: currentModalAnswers[3], correct: '60' },
+              { label: 'Part B: Peanut Butter (¼)', answer: currentModalAnswers[4], correct: '30' },
+              { label: 'Part C: Sugar (⅛)', answer: currentModalAnswers[5], correct: '15' },
+              { label: 'Part D: Oatmeal Raisin (⅛)', answer: currentModalAnswers[6], correct: '15' },
+              { label: 'Part E: PB left after ⅗ burned', answer: currentModalAnswers[7], correct: '12' }
+            ]
+          },
+          {
+            id: 'section3',
+            title: 'Question 3: Who Ate More?',
+            subtitle: 'Fred vs Sam comparison',
+            parts: [
+              { label: 'Answer', answer: currentModalAnswers[8], correct: 'A (Sam is correct)' }
+            ]
+          }
+        ] : [
+          {
+            id: 'section1',
+            title: 'Question 1: Linda\'s Dark Chocolate Truffles',
+            subtitle: '20 truffles = 1 cream + 2 chocolate',
+            parts: [
+              { label: 'Part A: Cream for 65 truffles', answer: currentModalAnswers[0], correct: '3.25 or 3 1/4' },
+              { label: 'Part B: Chocolate for 65 truffles', answer: currentModalAnswers[1], correct: '6.5 or 6 1/2 or 6.50' },
+              { label: 'Part C: Truffles from 7.5 cups chocolate', answer: currentModalAnswers[2], correct: '75' }
+            ]
+          },
+          {
+            id: 'section2',
+            title: 'Question 2: Super Truffles',
+            subtitle: 'From graph: 2.5 chocolate per 1 cream',
+            parts: [
+              { label: 'Part A: Chocolate for 2 cups cream', answer: currentModalAnswers[3], correct: '5' },
+              { label: 'Part B: Cream for 15 cups chocolate', answer: currentModalAnswers[4], correct: '6' },
+              { label: 'Part C: Equation c = ?', answer: currentModalAnswers[5], correct: '2.5m or 2.5*m or 2.5 * m or 2.5(m)' },
+              { label: 'Part D: Chocolate for 18 cups cream', answer: currentModalAnswers[6], correct: '45' }
+            ]
+          },
+          {
+            id: 'section3',
+            title: 'Question 3: Hank\'s Recipe',
+            subtitle: 'Any value between 2 and 2.5 (exclusive)',
+            parts: [
+              { label: 'Chocolate per 1 cup cream', answer: currentModalAnswers[7], correct: '2.25 or 2.1 or 2.2 or 2.3 or 2.4 (any value >2 and <2.5)' }
+            ]
+          }
+        ];
+        
+        // Auto-calculate section scores if not already saved
+        let autoCalculated = false;
+        questions.forEach(q => {
+          if (sectionScores[q.id] === undefined) {
+            autoCalculated = true;
+            // Count correct answers in this section
+            let correctCount = 0;
+            q.parts.forEach(part => {
+              const isEmpty = !part.answer || part.answer.toString().trim() === '';
+              if (!isEmpty && checkAnswerMatch(part.answer.toString().trim(), part.correct)) {
+                correctCount++;
+              }
+            });
+            
+            // Calculate score: all correct = 2, some correct = 1, none = 0
+            const totalParts = q.parts.length;
+            if (correctCount === totalParts) {
+              sectionScores[q.id] = 2;
+            } else if (correctCount > 0) {
+              sectionScores[q.id] = 1;
+            } else {
+              sectionScores[q.id] = 0;
+            }
+          }
+        });
+        
+        // AUTO-SAVE: If we just calculated scores, save them immediately
+        if (autoCalculated) {
+          const version = document.getElementById('versionSelect').value;
+          const key = `${currentModalStudent.studentId}_${version}`;
+          let total = 0;
+          ['section1', 'section2', 'section3'].forEach(id => {
+            if (sectionScores[id] !== undefined) {
+              total += parseInt(sectionScores[id], 10) || 0;
+            }
+          });
+          
+          if (!teacherGrades[key]) teacherGrades[key] = {};
+          teacherGrades[key].autoScore = total;
+          teacherGrades[key].sectionScores = {...sectionScores};
+          saveLocalGrades();
+          
+          // Update the row immediately
+          const row = document.querySelector(`tr[data-id="${currentModalStudent.studentId}"]`);
+          if (row) {
+            const autoInput = row.querySelector('.score-input.auto');
+            if (autoInput) {
+              autoInput.value = total;
+            }
+            updateRowTotal(row, key);
+          }
+        }
+        
+        let html = '';
+        
+        questions.forEach((q) => {
+          const currentScore = sectionScores[q.id] ?? '';
+          
+          html += `
+            <div class="question-section">
+              <div class="question-header">
+                <div class="question-title-row">
+                  <div>
+                    <strong>${q.title}</strong>
+                    <span class="question-subtitle">${q.subtitle}</span>
+                  </div>
+                  <div class="section-score">
+                    <span class="score-label">Section Score:</span>
+                    <button class="score-btn ${currentScore === 0 ? 'active incorrect' : ''}" onclick="setSectionScore('${q.id}', 0)">0</button>
+                    <button class="score-btn ${currentScore === 1 ? 'active partial' : ''}" onclick="setSectionScore('${q.id}', 1)">1</button>
+                    <button class="score-btn ${currentScore === 2 ? 'active correct' : ''}" onclick="setSectionScore('${q.id}', 2)">2</button>
+                  </div>
+                </div>
+              </div>
+              <div class="parts-container">
+          `;
+          
+          q.parts.forEach(part => {
+            const isEmpty = !part.answer || part.answer.toString().trim() === '';
+            const studentAnswer = isEmpty ? '' : part.answer.toString().trim();
+            
+            // Better answer comparison that handles fractions/mixed numbers
+            const isCorrect = !isEmpty && checkAnswerMatch(studentAnswer, part.correct);
+            
+            const indicatorClass = isEmpty ? 'wrong-answer' : (isCorrect ? 'correct-answer' : 'wrong-answer');
+            const indicator = isEmpty ? '✗' : (isCorrect ? '✓' : '✗');
+            
+            html += `
+              <div class="part-row">
+                <span class="part-label">${part.label}</span>
+                <div class="part-answers">
+                  <span class="student-answer ${isEmpty ? 'empty' : ''}">${isEmpty ? 'No answer' : part.answer}</span>
+                  <span class="${indicatorClass}">${indicator} ${part.correct}</span>
+                </div>
+              </div>
+            `;
+          });
+          
+          html += `</div></div>`;
+        });
+        
+        // Add time and focus info
+        html += `
+          <div class="modal-info-row">
+            <span>⏱️ Time: ${student.timeElapsed ? formatTime(student.timeElapsed) : 'N/A'}</span>
+            <span class="${student.focusLost >= 2 ? 'warning-text' : ''}">👁️ Left test: ${student.focusLost || 0} times</span>
+          </div>
+        `;
+        
+        document.getElementById('modalBody').innerHTML = html;
+        document.getElementById('answerModal').classList.add('active');
+        updateModalTotal();
+        
+      } catch (err) {
+        alert('Error loading answers: ' + err.message);
+      }
+    }
+    
+    function setSectionScore(sectionId, score) {
+      sectionScores[sectionId] = score;
+      
+      // Update button states for this section
+      const buttons = document.querySelectorAll(`.score-btn[onclick*="${sectionId}"]`);
+      buttons.forEach(btn => {
+        const btnScore = parseInt(btn.textContent);
+        btn.className = 'score-btn';
+        if (btnScore === score) {
+          btn.classList.add('active');
+          if (score === 0) btn.classList.add('incorrect');
+          else if (score === 1) btn.classList.add('partial');
+          else btn.classList.add('correct');
+        }
+      });
+      
+      updateModalTotal();
+    }
+    
+    function updateModalTotal() {
+      // Calculate total from section scores (3 sections × max 2 = 6 max)
+      let total = 0;
+      let sectionsSelected = 0;
+      ['section1', 'section2', 'section3'].forEach(id => {
+        const score = sectionScores[id];
+        if (score !== undefined && score !== '' && score !== null) {
+          total += parseInt(score, 10) || 0;
+          sectionsSelected++;
+        }
+      });
+      
+      // If no sections selected but there's an existing score, show that
+      let displayTotal = total;
+      let displayNote = '';
+      if (sectionsSelected === 0 && existingQapScore !== null && existingQapScore !== '') {
+        displayTotal = parseInt(existingQapScore, 10) || 0;
+        displayNote = ' <span style="color:#64748b;font-size:12px;">(current score - select sections to change)</span>';
+      }
+      
+      const footer = document.querySelector('.modal-footer');
+      if (footer) {
+        footer.innerHTML = `
+          <div class="modal-total">QAP Total: <strong>${displayTotal}</strong> / 6${displayNote}</div>
+          <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="modal-btn modal-btn-primary" onclick="saveModalScores()">Save QAP Score</button>
+        `;
+      }
+    }
+    
+    function saveModalScores() {
+      if (!currentModalStudent) return;
+      
+      const version = document.getElementById('versionSelect').value;
+      const key = `${currentModalStudent.studentId}_${version}`;
+      
+      // Calculate total from sections (max 6)
+      // Use parseInt to ensure numeric addition, not string concatenation
+      let total = 0;
+      let sectionsSelected = 0;
+      ['section1', 'section2', 'section3'].forEach(id => {
+        const score = sectionScores[id];
+        if (score !== undefined && score !== '' && score !== null) {
+          total += parseInt(score, 10) || 0;
+          sectionsSelected++;
+        }
+      });
+      
+      // If no sections were selected, keep existing score
+      if (sectionsSelected === 0 && existingQapScore !== null && existingQapScore !== '') {
+        total = parseInt(existingQapScore, 10) || 0;
+      }
+      
+      // Save to teacherGrades
+      if (!teacherGrades[key]) teacherGrades[key] = {};
+      teacherGrades[key].autoScore = total;
+      if (sectionsSelected > 0) {
+        teacherGrades[key].sectionScores = {...sectionScores};
+      }
+      
+      saveLocalGrades();
+      
+      // Update the row
+      const row = document.querySelector(`tr[data-id="${currentModalStudent.studentId}"]`);
+      if (row) {
+        const autoInput = row.querySelector('.score-input.auto');
+        if (autoInput) {
+          autoInput.value = total;
+        }
+        updateRowTotal(row, key);
+      }
+      
+      closeModal();
+    }
+    
+    // =====================================================
+    // ALLOW RETEST
+    // =====================================================
+    async function allowRetest(studentId) {
+      const student = submissionData.find(s => s.studentId === studentId);
+      if (!student) return;
+      
+      if (!confirm(`Allow ${student.firstName} ${student.lastName} to retake the test? This will delete their current submission and all grades.`)) {
+        return;
+      }
+      
+      const version = document.getElementById('versionSelect').value;
+      const grade = document.getElementById('gradeSelect').value;
+      
+      try {
+        await fetch(CONFIG.WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'allowRetest',
+            studentId: studentId,
+            grade: grade,
+            version: version
+          })
+        });
+        
+        // Clear local grades for this student
+        const key = `${studentId}_${version}`;
+        delete teacherGrades[key];
+        saveLocalGrades();
+        
+        alert(`${student.firstName} ${student.lastName} can now retake the test. Their submission has been deleted.`);
+        
+        // Short delay then refresh to give backend time to process
+        setTimeout(() => loadData(), 1000);
+        
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+    
+    function closeModal() {
+      document.getElementById('answerModal').classList.remove('active');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingsModal').style.display = 'flex';
+      document.getElementById('settingsRosterId').value = CONFIG.ROSTER_SHEET_ID || '';
+      document.getElementById('settingsWebhookUrl').value = CONFIG.WEBHOOK_URL || '';
+      document.getElementById('settingsSaveStatus').style.display = 'none';
+    }
+    
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').style.display = 'none';
+    }
+    
+    function saveSettingsModal() {
+      const rosterId = document.getElementById('settingsRosterId').value.trim();
+      const webhookUrl = document.getElementById('settingsWebhookUrl').value.trim();
+      
+      localStorage.setItem('config_' + SCHOOL_KEY, JSON.stringify({ rosterId, webhookUrl }));
+      
+      document.getElementById('settingsSaveStatus').textContent = '✓ Saved! Reloading...';
+      document.getElementById('settingsSaveStatus').style.display = 'block';
+      
+      setTimeout(() => location.reload(), 1000);
+    }
+  </script>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:2000;">
+    <div style="background:white;border-radius:16px;padding:28px;max-width:450px;width:90%;">
+      <h2 style="margin-bottom:16px;">⚙️ Settings</h2>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-weight:600;margin-bottom:4px;">Roster Sheet ID</label>
+        <input type="text" id="settingsRosterId" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:8px;font-family:monospace;font-size:12px;">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-weight:600;margin-bottom:4px;">Webhook URL</label>
+        <input type="text" id="settingsWebhookUrl" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:8px;font-family:monospace;font-size:12px;">
+      </div>
+      <div id="settingsSaveStatus" style="display:none;padding:8px;border-radius:6px;margin-bottom:16px;background:#dcfce7;color:#166534;font-size:13px;"></div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="closeSettingsModal()" style="flex:1;padding:10px;border-radius:8px;border:none;background:#f1f5f9;cursor:pointer;font-weight:600;">Cancel</button>
+        <button onclick="saveSettingsModal()" style="flex:1;padding:10px;border-radius:8px;border:none;background:#3b82f6;color:white;cursor:pointer;font-weight:600;">Save</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

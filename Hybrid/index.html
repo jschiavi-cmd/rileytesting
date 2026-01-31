@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LPS Assessment Platform</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+    
+    .header p {
+      color: #64748b;
+      font-size: 18px;
+    }
+    
+    .schools-container {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 1000px;
+    }
+    
+    .school-card {
+      background: white;
+      border-radius: 24px;
+      padding: 32px;
+      width: 280px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      border: 3px solid transparent;
+      position: relative;
+    }
+    
+    .school-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    }
+    
+    .school-card.riley:hover { border-color: #1e40af; }
+    .school-card.cooper:hover { border-color: #1e3a5f; }
+    .school-card.johnson:hover { border-color: #991b1b; }
+    
+    .settings-icon {
+      position: absolute; top: 12px; right: 12px;
+      background: #f1f5f9; border: none; border-radius: 6px;
+      padding: 6px 8px; cursor: pointer; font-size: 14px;
+      opacity: 0.5; transition: opacity 0.2s;
+    }
+    .settings-icon:hover { opacity: 1; }
+    
+    .school-logo {
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+      margin-bottom: 16px;
+    }
+    
+    .school-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .riley .school-name { color: #1e40af; }
+    .cooper .school-name { color: #1e3a5f; }
+    .johnson .school-name { color: #991b1b; }
+    
+    .school-subtitle {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    
+    .footer {
+      margin-top: 48px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    
+    /* Modal */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: white; border-radius: 16px; padding: 28px; max-width: 450px; width: 90%; }
+    .modal h2 { color: #1e293b; margin-bottom: 6px; font-size: 20px; }
+    .modal p { color: #64748b; font-size: 13px; margin-bottom: 20px; }
+    .modal label { display: block; margin-bottom: 4px; font-weight: 600; color: #334155; font-size: 13px; }
+    .modal input { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 13px; margin-bottom: 12px; font-family: monospace; }
+    .modal input:focus { outline: none; border-color: #3b82f6; }
+    .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-buttons button { flex: 1; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .btn-cancel { background: #f1f5f9; border: none; color: #64748b; }
+    .btn-save { background: #3b82f6; border: none; color: white; }
+    .config-status { font-size: 12px; padding: 8px; border-radius: 6px; margin-top: 8px; display: none; }
+    .config-status.success { background: #dcfce7; color: #166534; display: block; }
+    .field-hint { font-size: 11px; color: #94a3b8; margin-top: -8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📚 LPS Assessment Platform</h1>
+    <p>Math • ELA • ORF</p>
+  </div>
+  
+  <div class="schools-container">
+    <a href="./riley/" class="school-card riley">
+      <button class="settings-icon" onclick="event.preventDefault(); openSettings('riley')">⚙️</button>
+      <img src="./assets/riley-logo.png" alt="Riley Logo" class="school-logo">
+      <div class="school-name">Riley Upper Elementary</div>
+      <div class="school-subtitle">Click to enter</div>
+    </a>
+    
+    <a href="./cooper/" class="school-card cooper">
+      <button class="settings-icon" onclick="event.preventDefault(); openSettings('cooper')">⚙️</button>
+      <img src="./assets/cooper-logo.png" alt="Cooper Logo" class="school-logo">
+      <div class="school-name">Cooper Upper Elementary</div>
+      <div class="school-subtitle">Click to enter</div>
+    </a>
+    
+    <a href="./johnson/" class="school-card johnson">
+      <button class="settings-icon" onclick="event.preventDefault(); openSettings('johnson')">⚙️</button>
+      <img src="./assets/johnson-logo.png" alt="Johnson Logo" class="school-logo">
+      <div class="school-name">Johnson Upper Elementary</div>
+      <div class="school-subtitle">Click to enter</div>
+    </a>
+  </div>
+  
+  <div class="footer">
+    <p>Livonia Public Schools</p>
+  </div>
+  
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ <span id="schoolTitle">School</span> Settings</h2>
+      <p>Enter admin password to configure webhook.</p>
+      <div id="pwField"><label>Password</label><input type="password" id="adminPassword" onkeyup="if(event.key==='Enter')handleSettings()"></div>
+      <div id="settingsFields" style="display:none;">
+        <label>Webhook URL</label>
+        <input type="text" id="webhookUrl" placeholder="https://script.google.com/...">
+        <div class="field-hint">Google Apps Script URL (from school's Google Sheet)</div>
+        <label>Google OAuth Client ID</label>
+        <input type="text" id="clientId" placeholder="xxxxx.apps.googleusercontent.com">
+        <div class="field-hint">For Google Classroom integration (ELA grading)</div>
+        <div id="configStatus" class="config-status"></div>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn-cancel" onclick="closeSettings()">Cancel</button>
+        <button class="btn-save" id="settingsBtn" onclick="handleSettings()">Unlock</button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const SCHOOLS = {
+      riley: { name: 'Riley', password: '15555henryruff', defaultWebhook: 'https://script.google.com/macros/s/AKfycbwgbkDMLWpZf8xT2am8cl1bCdNLC6zGjHdpioTajnKIaGYplR6-DdpkDDI8-J5Cn8jqDA/exec' },
+      cooper: { name: 'Cooper', password: '28550annarbor', defaultWebhook: '' },
+      johnson: { name: 'Johnson', password: '8400nwayne', defaultWebhook: '' }
+    };
+    
+    let currentSchool = null;
+    let settingsUnlocked = false;
+    
+    function getConfig(school) { 
+      const s = localStorage.getItem('config_' + school); 
+      if (s) return JSON.parse(s);
+      return { webhookUrl: SCHOOLS[school].defaultWebhook, clientId: '' }; 
+    }
+    
+    function openSettings(school) { 
+      currentSchool = school;
+      settingsUnlocked = false;
+      document.getElementById('schoolTitle').textContent = SCHOOLS[school].name;
+      document.getElementById('settingsModal').classList.add('active'); 
+      document.getElementById('adminPassword').value = ''; 
+      document.getElementById('settingsFields').style.display = 'none'; 
+      document.getElementById('pwField').style.display = 'block'; 
+      document.getElementById('settingsBtn').textContent = 'Unlock';
+      document.getElementById('configStatus').className = 'config-status';
+      document.getElementById('adminPassword').focus();
+    }
+    
+    function closeSettings() { 
+      document.getElementById('settingsModal').classList.remove('active'); 
+      currentSchool = null;
+    }
+    
+    function handleSettings() {
+      if (!settingsUnlocked) {
+        if (document.getElementById('adminPassword').value === SCHOOLS[currentSchool].password) { 
+          settingsUnlocked = true; 
+          document.getElementById('settingsFields').style.display = 'block'; 
+          document.getElementById('pwField').style.display = 'none'; 
+          const cfg = getConfig(currentSchool);
+          document.getElementById('webhookUrl').value = cfg.webhookUrl || ''; 
+          document.getElementById('clientId').value = cfg.clientId || '';
+          document.getElementById('settingsBtn').textContent = 'Save';
+          document.getElementById('webhookUrl').focus();
+        } else { 
+          alert('Incorrect password'); 
+        }
+      } else {
+        const w = document.getElementById('webhookUrl').value.trim();
+        const c = document.getElementById('clientId').value.trim();
+        if (!w) { alert('Enter webhook URL'); return; }
+        localStorage.setItem('config_' + currentSchool, JSON.stringify({ webhookUrl: w, clientId: c }));
+        document.getElementById('configStatus').textContent = '✓ Saved! All tools for this school will use these settings.'; 
+        document.getElementById('configStatus').classList.add('success');
+        setTimeout(() => closeSettings(), 1500);
+      }
+    }
+  </script>
+</body>
+</html>

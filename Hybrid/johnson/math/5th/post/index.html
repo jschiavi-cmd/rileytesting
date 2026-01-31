@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5th Grade Math - Post-Assessment</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+    }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .header-title { font-weight: 600; font-size: 16px; }
+    .header-student { font-size: 14px; opacity: 0.9; }
+    
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    
+    .save-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .save-btn:hover { background: rgba(255,255,255,0.3); }
+    .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .save-status {
+      font-size: 12px;
+      color: rgba(255,255,255,0.9);
+      min-width: 80px;
+    }
+    
+    .timer {
+      background: rgba(255,255,255,0.2);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 18px;
+      font-family: monospace;
+      display: none;
+    }
+    
+    /* Progress bar */
+    .progress-container {
+      background: #e2e8f0;
+      height: 4px;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: #10b981;
+      transition: width 0.3s;
+    }
+    
+    /* Main content */
+    .main {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    
+    .page {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .page.active { display: block; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 24px;
+    }
+    
+    .part-header {
+      background: linear-gradient(135deg, #1565C0, #1976D2);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    
+    .standard {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    .q-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    
+    .q-box p { margin-bottom: 12px; line-height: 1.6; }
+    
+    .answer-input {
+      width: 100px;
+      padding: 12px;
+      border: 2px solid #fcd34d;
+      border-radius: 8px;
+      background: #fefce8;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+    }
+    
+    .answer-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.2);
+    }
+    
+    .answer-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    
+    .answer-label {
+      color: #64748b;
+      font-size: 14px;
+    }
+    
+    .cookie-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      max-width: 300px;
+    }
+    
+    .cookie-label {
+      font-weight: 500;
+      color: #334155;
+    }
+    
+    /* Multiple choice */
+    .mc-options { margin-top: 16px; }
+    
+    .mc-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .mc-option:hover {
+      border-color: #3b82f6;
+      background: #f0f9ff;
+    }
+    
+    .mc-option.selected {
+      border-color: #3b82f6;
+      background: #dbeafe;
+    }
+    
+    .mc-option input { display: none; }
+    
+    .mc-option label {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    .work-note {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 8px 12px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #92400e;
+    }
+    
+    /* Navigation */
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+    }
+    
+    .btn {
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-back {
+      background: white;
+      border: 2px solid #e2e8f0;
+      color: #64748b;
+    }
+    
+    .btn-back:hover {
+      border-color: #94a3b8;
+    }
+    
+    .btn-next {
+      background: #3b82f6;
+      border: none;
+      color: white;
+    }
+    
+    .btn-next:hover {
+      background: #2563eb;
+    }
+    
+    .btn-submit {
+      background: #10b981;
+      border: none;
+      color: white;
+      padding: 16px 48px;
+      font-size: 18px;
+    }
+    
+    .btn-submit:hover {
+      background: #059669;
+    }
+    
+    /* Review page */
+    .review-grid {
+      display: grid;
+      gap: 12px;
+    }
+    
+    .review-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+    
+    .review-item .q-label { font-weight: 500; }
+    
+    .review-item .q-answer {
+      font-weight: 600;
+      color: #3b82f6;
+    }
+    
+    .review-item .q-answer.empty {
+      color: #ef4444;
+      font-style: italic;
+    }
+    
+    /* Submission overlay */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .overlay.active {
+      display: flex;
+    }
+    
+    .overlay-content {
+      background: white;
+      border-radius: 16px;
+      padding: 48px;
+      text-align: center;
+      max-width: 400px;
+    }
+    
+    .overlay-content .icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+    
+    .overlay-content h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: #1e3a5f;
+    }
+    
+    .overlay-content p {
+      color: #64748b;
+      margin-bottom: 24px;
+    }
+    
+    .spinner-small {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    /* Anti-cheat overlay */
+    .anticheat-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #dc2626;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: white;
+    }
+    
+    .anticheat-overlay.active {
+      display: flex;
+    }
+    
+    .anticheat-overlay .warning-icon {
+      font-size: 80px;
+      margin-bottom: 24px;
+    }
+    
+    .anticheat-overlay h2 {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+    
+    .anticheat-overlay p {
+      font-size: 18px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <span class="header-title">5th Grade Math • Post-Assessment</span>
+      <span class="header-student" id="studentInfo">Loading...</span>
+    </div>
+    <div class="header-right">
+      <button class="save-btn" id="saveBtn" onclick="manualSave()">💾 Save Progress</button>
+      <span class="save-status" id="saveStatus"></span>
+    </div>
+  </div>
+  
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+  </div>
+  
+  <div class="main">
+    <!-- Page 1: Instructions -->
+    <div class="page active" id="page0">
+      <div class="card">
+        <div class="part-header">📋 Instructions</div>
+        
+        <div class="q-box">
+          <p><strong>Welcome to the 5th Grade Math Performance Task!</strong></p>
+          <p>This assessment has <strong>3 parts</strong> about Fred's cookie business.</p>
+          <p>You will need to show your work on paper. Your teacher will collect it when you finish.</p>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Scoring:</strong></p>
+          <ul style="margin-left: 24px; line-height: 2;">
+            <li><strong>6 points</strong> — Correct answers</li>
+            <li><strong>12 points</strong> — Showing your mathematical thinking on paper</li>
+            <li><strong>2 points</strong> — Effort and perseverance</li>
+          </ul>
+          <p style="margin-top: 12px;"><strong>Total: 20 points</strong></p>
+        </div>
+        
+        <div class="work-note">
+          <strong>Important:</strong> You may use a multiplication chart, but NO calculators!
+        </div>
+        
+        <div class="nav-btns">
+          <div></div>
+          <button class="btn btn-next" onclick="nextPage()">Begin Assessment →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page 2: Part One -->
+    <div class="page" id="page1">
+      <div class="card">
+        <div class="part-header">Part One — Cookie Recipe</div>
+        <span class="standard">Standard 5.NF.B.6</span>
+        
+        <div class="q-box">
+          <p>Fred is starting a cookie-selling business to raise money. His cookie recipe requires <strong>¾ cup of sugar per batch</strong>.</p>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 1:</strong> If Fred <strong>doubles</strong> the recipe, how much sugar does he need?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q1" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups of sugar</span>
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong>.</div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 2:</strong> If Fred makes <strong>4½ batches</strong>, how much sugar does he need?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q2" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups of sugar</span>
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong>.</div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 3:</strong> If Fred makes <strong>9 batches</strong>, how much sugar does he need?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q3" placeholder="?" autocomplete="off">
+            <span class="answer-label">cups of sugar</span>
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong>.</div>
+        </div>
+        
+        <div class="nav-btns">
+          <button class="btn btn-back" onclick="prevPage()">← Back</button>
+          <button class="btn btn-next" onclick="nextPage()">Next →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page 3: Part Two -->
+    <div class="page" id="page2">
+      <div class="card">
+        <div class="part-header">Part Two — Cookie Distribution</div>
+        <span class="standard">Standard 5.NF.B.4</span>
+        
+        <div class="q-box">
+          <p>Fred bakes <strong>10 dozen cookies</strong> for his fundraiser.</p>
+          <p>He makes the following types:</p>
+          <ul style="margin: 12px 0 12px 24px;">
+            <li>½ chocolate chip cookies</li>
+            <li>¼ peanut butter cookies</li>
+            <li>⅛ sugar cookies</li>
+            <li>⅛ oatmeal raisin cookies</li>
+          </ul>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 4-7:</strong> How many of each type of cookies did Fred make?</p>
+          <div class="cookie-grid">
+            <div class="cookie-label">Chocolate Chip</div>
+            <input type="text" class="answer-input" id="q4" placeholder="?" autocomplete="off">
+            
+            <div class="cookie-label">Peanut Butter</div>
+            <input type="text" class="answer-input" id="q5" placeholder="?" autocomplete="off">
+            
+            <div class="cookie-label">Sugar</div>
+            <input type="text" class="answer-input" id="q6" placeholder="?" autocomplete="off">
+            
+            <div class="cookie-label">Oatmeal Raisin</div>
+            <input type="text" class="answer-input" id="q7" placeholder="?" autocomplete="off">
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong>.</div>
+        </div>
+        
+        <div class="q-box">
+          <p><strong>Question 8:</strong> Unfortunately, Fred had some trouble in the kitchen and <strong>⅗ of the peanut butter cookies were burned</strong>.</p>
+          <p>How many peanut butter cookies does Fred have <strong>left to sell</strong>?</p>
+          <div class="answer-row">
+            <input type="text" class="answer-input" id="q8" placeholder="?" autocomplete="off">
+            <span class="answer-label">cookies</span>
+          </div>
+          <div class="work-note">Show your work <strong>on paper</strong>.</div>
+        </div>
+        
+        <div class="nav-btns">
+          <button class="btn btn-back" onclick="prevPage()">← Back</button>
+          <button class="btn btn-next" onclick="nextPage()">Next →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page 4: Part Three -->
+    <div class="page" id="page3">
+      <div class="card">
+        <div class="part-header">Part Three — Giant Cookies</div>
+        <span class="standard">Standard 5.NF.A.2</span>
+        
+        <div class="q-box">
+          <p>Fred and his friend Sam had a hard time resisting the giant cookies that the class next door baked.</p>
+          
+          <p style="margin: 12px 0;"><strong>Fred ate:</strong></p>
+          <ul style="margin-left: 24px;">
+            <li>¼ of a giant chocolate chip cookie</li>
+            <li>⅜ of a giant peanut butter cookie</li>
+            <li>½ of a giant sugar cookie</li>
+          </ul>
+          
+          <p style="margin: 12px 0;"><strong>Sam ate:</strong></p>
+          <ul style="margin-left: 24px;">
+            <li>⅝ of a chocolate chip cookie</li>
+            <li>The other half of the sugar cookie</li>
+          </ul>
+          
+          <p style="margin: 12px 0;">All of the giant cookies were the same size.</p>
+          
+          <p><strong>Fred</strong> says he ate more because Sam didn't eat any peanut butter cookie.</p>
+          <p><strong>Sam</strong> says they each ate the same amount.</p>
+        </div>
+        
+        <div class="q-box">
+          <p style="font-weight: 600;">Question 9: Who is correct?</p>
+          
+          <div class="mc-options">
+            <div class="mc-option" onclick="selectOption('A')">
+              <input type="radio" name="q9" id="optA" value="A">
+              <label for="optA">A. Sam is correct</label>
+            </div>
+            <div class="mc-option" onclick="selectOption('B')">
+              <input type="radio" name="q9" id="optB" value="B">
+              <label for="optB">B. Fred is correct</label>
+            </div>
+            <div class="mc-option" onclick="selectOption('C')">
+              <input type="radio" name="q9" id="optC" value="C">
+              <label for="optC">C. Both are correct</label>
+            </div>
+            <div class="mc-option" onclick="selectOption('D')">
+              <input type="radio" name="q9" id="optD" value="D">
+              <label for="optD">D. Neither is correct</label>
+            </div>
+          </div>
+          
+          <div class="work-note">Show your work <strong>on paper</strong> to prove your answer!</div>
+        </div>
+        
+        <div class="nav-btns">
+          <button class="btn btn-back" onclick="prevPage()">← Back</button>
+          <button class="btn btn-next" onclick="nextPage()">Review Answers →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Page 5: Review -->
+    <div class="page" id="page4">
+      <div class="card">
+        <div class="part-header">📝 Review Your Answers</div>
+        
+        <p style="margin-bottom: 16px; color: #64748b;">Check your answers before submitting. You can go back to change them.</p>
+        
+        <div class="review-grid" id="reviewGrid">
+          <!-- Filled by JavaScript -->
+        </div>
+        
+        <div class="work-note" style="margin-top: 24px;">
+          <strong>Remember:</strong> Make sure your name is on your paper and you showed all your work!
+        </div>
+        
+        <div class="nav-btns">
+          <button class="btn btn-back" onclick="prevPage()">← Go Back</button>
+          <button class="btn btn-submit" onclick="submitAssessment()">Submit Assessment ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Anti-cheat Overlay -->
+  <div class="anticheat-overlay" id="anticheatOverlay">
+    <div class="warning-icon">⚠️</div>
+    <h2>Return to Your Test!</h2>
+    <p>Your teacher can see when you leave the test.</p>
+  </div>
+
+  <!-- Submitting Overlay -->
+  <div class="overlay" id="submittingOverlay">
+    <div class="overlay-content">
+      <div class="spinner-small"></div>
+      <h2>Submitting...</h2>
+      <p>Please wait while we save your answers.</p>
+    </div>
+  </div>
+  
+  <!-- Success Overlay -->
+  <div class="overlay" id="successOverlay">
+    <div class="overlay-content">
+      <div class="icon">✅</div>
+      <h2>Success!</h2>
+      <p>Your assessment has been submitted.</p>
+      <p style="font-weight: 600;">Please give your paper to your teacher.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="alreadySubmittedOverlay">
+    <div class="overlay-content">
+      <div class="icon">⚠️</div>
+      <h2>Already Submitted</h2>
+      <p>You have already completed this assessment.</p>
+      <p style="font-weight: 600;">If you need to retake it, ask your teacher to reset it for you.</p>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // CONFIGURATION
+    // =====================================================
+    const CONFIG = {
+      WEBHOOK_URL: sessionStorage.getItem('webhookUrl') || 'https://script.google.com/macros/s/AKfycbwgbkDMLWpZf8xT2am8cl1bCdNLC6zGjHdpioTajnKIaGYplR6-DdpkDDI8-J5Cn8jqDA/exec',
+      GRADE: '5',
+      VERSION: 'POST',
+      TOTAL_PAGES: 5
+    };
+    
+    // =====================================================
+    // STATE
+    // =====================================================
+    let currentPage = 0;
+    let startTime = Date.now();
+    let focusLostCount = 0;
+    let student = null;
+    let testSubmitted = false;  // Prevents anti-cheat after submission
+    let timerInterval = null;   // Store timer so we can stop it
+    
+    // =====================================================
+    // INITIALIZATION
+    // =====================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Load student from sessionStorage
+      const studentData = sessionStorage.getItem('currentStudent');
+      if (!studentData) {
+        alert('Error: No student information found. Please sign in again.');
+        window.location.href = '../..';
+        return;
+      }
+      
+      student = JSON.parse(studentData);
+      document.getElementById('studentInfo').textContent = 
+        `${student.firstName} ${student.lastName} • ${student.teacher}`;
+      
+      // Check if already submitted or load draft
+      await checkExistingSubmission();
+      
+      // Start timer
+      updateTimer();
+      timerInterval = setInterval(updateTimer, 1000);
+      
+      // Track focus loss - show red overlay (only if test not submitted)
+      document.addEventListener('visibilitychange', () => {
+        if (testSubmitted) {
+          document.getElementById('anticheatOverlay').classList.remove('active');
+          return;
+        }
+        if (document.hidden) {
+          focusLostCount++;
+          document.getElementById('anticheatOverlay').classList.add('active');
+        } else {
+          document.getElementById('anticheatOverlay').classList.remove('active');
+        }
+      });
+      
+      // Backup: window blur/focus for Chromebook compatibility
+      window.addEventListener('blur', () => {
+        if (testSubmitted) return;
+        focusLostCount++;
+        document.getElementById('anticheatOverlay').classList.add('active');
+      });
+      
+      window.addEventListener('focus', () => {
+        // Always hide overlay when window gets focus
+        document.getElementById('anticheatOverlay').classList.remove('active');
+      });
+      
+      // Click overlay to dismiss it
+      document.getElementById('anticheatOverlay').addEventListener('click', () => {
+        document.getElementById('anticheatOverlay').classList.remove('active');
+      });
+      
+      // Auto-save drafts every 30 seconds
+      setInterval(saveDraft, 30000);
+      
+      // Prevent accidental navigation
+      window.onbeforeunload = () => "Are you sure you want to leave? Your answers may not be saved.";
+      
+      updateProgress();
+    });
+    
+    // =====================================================
+    // CHECK EXISTING SUBMISSION / LOAD DRAFT
+    // =====================================================
+    async function checkExistingSubmission() {
+      try {
+        const url = `${CONFIG.WEBHOOK_URL}?action=getStudentStatus&studentId=${student.studentId}&grade=${CONFIG.GRADE}&version=${CONFIG.VERSION}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        console.log('Student status:', data);
+        
+        if (data.status === 'Submitted' || data.status === 'Graded') {
+          // Already submitted - block retake
+          testSubmitted = true;
+          window.onbeforeunload = null;
+          document.querySelector('.main').innerHTML = `
+            <div class="card" style="text-align: center; padding: 48px;">
+              <div style="font-size: 64px; margin-bottom: 16px;">✅</div>
+              <h2 style="color: #1e3a5f; margin-bottom: 8px;">Already Submitted</h2>
+              <p style="color: #64748b;">You have already submitted this assessment.</p>
+              <p style="color: #64748b; margin-top: 16px;">If you need to retake it, please ask your teacher.</p>
+            </div>
+          `;
+          return;
+        }
+        
+        // Mark as In Progress (for draft tracking)
+        try {
+          await fetch(CONFIG.WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'startAssessment',
+              studentId: student.studentId,
+              firstName: student.firstName,
+              lastName: student.lastName,
+              teacher: student.teacher,
+              grade: CONFIG.GRADE,
+              version: CONFIG.VERSION
+            })
+          });
+        } catch (e) { console.log('Could not mark as in progress'); }
+        
+        // Load draft answers if they exist
+        if (data.answers && Array.isArray(data.answers)) {
+          const answers = data.answers;
+          for (let i = 0; i < answers.length; i++) {
+            const input = document.getElementById(`q${i + 1}`);
+            if (input && answers[i]) {
+              input.value = answers[i];
+            }
+          }
+          // Also handle multiple choice Q9
+          if (answers[8] && ['A', 'B', 'C', 'D'].includes(answers[8])) {
+            selectOption(answers[8]);
+          }
+          console.log('Loaded draft answers');
+        }
+        
+        // Restore focus lost count if available
+        if (data.focusLost) {
+          focusLostCount = parseInt(data.focusLost) || 0;
+        }
+        
+      } catch (err) {
+        console.log('Could not check status, continuing fresh:', err);
+      }
+    }
+    
+    // =====================================================
+    // TIMER
+    // =====================================================
+    function updateTimer() {
+      // Timer runs in background but not displayed to students
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    }
+    
+    function getElapsedSeconds() {
+      return Math.floor((Date.now() - startTime) / 1000);
+    }
+    
+    // =====================================================
+    // NAVIGATION
+    // =====================================================
+    function showPage(pageNum) {
+      document.querySelectorAll('.page').forEach((p, i) => {
+        p.classList.toggle('active', i === pageNum);
+      });
+      currentPage = pageNum;
+      updateProgress();
+      
+      if (pageNum === CONFIG.TOTAL_PAGES - 1) {
+        buildReview();
+      }
+      
+      window.scrollTo(0, 0);
+    }
+    
+    function nextPage() {
+      if (currentPage < CONFIG.TOTAL_PAGES - 1) {
+        showPage(currentPage + 1);
+      }
+    }
+    
+    function prevPage() {
+      if (currentPage > 0) {
+        showPage(currentPage - 1);
+      }
+    }
+    
+    function updateProgress() {
+      const progress = (currentPage / (CONFIG.TOTAL_PAGES - 1)) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+    }
+    
+    // =====================================================
+    // MULTIPLE CHOICE
+    // =====================================================
+    function selectOption(value) {
+      document.querySelectorAll('.mc-option').forEach(opt => {
+        opt.classList.remove('selected');
+      });
+      
+      const radio = document.getElementById('opt' + value);
+      radio.checked = true;
+      radio.closest('.mc-option').classList.add('selected');
+    }
+    
+    // =====================================================
+    // AUTO-SCORE CALCULATION
+    // =====================================================
+    function calculateAutoScore(answers) {
+      // Helper to convert various number formats to decimal
+      function toDecimal(str) {
+        if (!str || str.trim() === '') return null;
+        str = str.trim();
+        
+        // Try mixed number (e.g., "3 3/8")
+        const mixedMatch = str.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+        if (mixedMatch) {
+          return parseFloat(mixedMatch[1]) + parseFloat(mixedMatch[2]) / parseFloat(mixedMatch[3]);
+        }
+        
+        // Try simple fraction (e.g., "3/2")
+        const fracMatch = str.match(/^(\d+)\/(\d+)$/);
+        if (fracMatch) {
+          return parseFloat(fracMatch[1]) / parseFloat(fracMatch[2]);
+        }
+        
+        // Try decimal
+        const num = parseFloat(str);
+        return isNaN(num) ? null : num;
+      }
+      
+      // Check each answer with tolerance
+      // Q1: 1.5 or 1 1/2
+      const q1Correct = Math.abs((toDecimal(answers[0]) || 0) - 1.5) < 0.01;
+      // Q2: 3.375 or 3 3/8
+      const q2Correct = Math.abs((toDecimal(answers[1]) || 0) - 3.375) < 0.01;
+      // Q3: 6.75 or 6 3/4
+      const q3Correct = Math.abs((toDecimal(answers[2]) || 0) - 6.75) < 0.01;
+      // Q4: 60
+      const q4Correct = Math.abs((toDecimal(answers[3]) || 0) - 60) < 0.01;
+      // Q5: 30
+      const q5Correct = Math.abs((toDecimal(answers[4]) || 0) - 30) < 0.01;
+      // Q6: 15
+      const q6Correct = Math.abs((toDecimal(answers[5]) || 0) - 15) < 0.01;
+      // Q7: 15
+      const q7Correct = Math.abs((toDecimal(answers[6]) || 0) - 15) < 0.01;
+      // Q8: 12
+      const q8Correct = Math.abs((toDecimal(answers[7]) || 0) - 12) < 0.01;
+      // Q9: A (Sam is correct)
+      const q9Correct = answers[8] && answers[8].toUpperCase() === 'A';
+      
+      // Section 1: Q1-3
+      const s1Correct = [q1Correct, q2Correct, q3Correct].filter(c => c).length;
+      const s1Score = s1Correct === 3 ? 2 : (s1Correct > 0 ? 1 : 0);
+      
+      // Section 2: Q4-8
+      const s2Correct = [q4Correct, q5Correct, q6Correct, q7Correct, q8Correct].filter(c => c).length;
+      const s2Score = s2Correct === 5 ? 2 : (s2Correct > 0 ? 1 : 0);
+      
+      // Section 3: Q9
+      const s3Score = q9Correct ? 2 : 0;
+      
+      return s1Score + s2Score + s3Score;
+    }
+    
+    // =====================================================
+    // GET ANSWERS
+    // =====================================================
+    function getAnswers() {
+      return [
+        document.getElementById('q1')?.value || '',
+        document.getElementById('q2')?.value || '',
+        document.getElementById('q3')?.value || '',
+        document.getElementById('q4')?.value || '',
+        document.getElementById('q5')?.value || '',
+        document.getElementById('q6')?.value || '',
+        document.getElementById('q7')?.value || '',
+        document.getElementById('q8')?.value || '',
+        document.querySelector('input[name="q9"]:checked')?.value || ''
+      ];
+    }
+    
+    // =====================================================
+    // REVIEW
+    // =====================================================
+    function buildReview() {
+      const questions = [
+        'Q1: Double recipe sugar',
+        'Q2: 4½ batches sugar',
+        'Q3: 9 batches sugar',
+        'Q4: Chocolate Chip',
+        'Q5: Peanut Butter',
+        'Q6: Sugar',
+        'Q7: Oatmeal Raisin',
+        'Q8: PB cookies left',
+        'Q9: Who is correct?'
+      ];
+      
+      const answers = getAnswers();
+      
+      const html = questions.map((q, i) => {
+        const answer = answers[i];
+        const isEmpty = !answer || answer.trim() === '';
+        return `
+          <div class="review-item">
+            <span class="q-label">${q}</span>
+            <span class="q-answer ${isEmpty ? 'empty' : ''}">${isEmpty ? 'Not answered' : answer}</span>
+          </div>
+        `;
+      }).join('');
+      
+      document.getElementById('reviewGrid').innerHTML = html;
+    }
+    
+    // =====================================================
+    // SAVE DRAFT
+    // =====================================================
+    async function saveDraft(showStatus = false) {
+      if (!student) return;
+      
+      const statusEl = document.getElementById('saveStatus');
+      const saveBtn = document.getElementById('saveBtn');
+      
+      if (showStatus) {
+        statusEl.textContent = 'Saving...';
+        saveBtn.disabled = true;
+      }
+      
+      const data = {
+        action: 'saveDraft',
+        studentId: student.studentId,
+        firstName: student.firstName,
+        lastName: student.lastName,
+        email: student.email || '',
+        teacher: student.teacher,
+        grade: CONFIG.GRADE,
+        version: CONFIG.VERSION,
+        timeElapsed: getElapsedSeconds(),
+        focusLost: focusLostCount,
+        answers: getAnswers()
+      };
+      
+      try {
+        await fetch(CONFIG.WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        console.log('Draft saved');
+        if (showStatus) {
+          statusEl.textContent = '✓ Saved!';
+          setTimeout(() => { statusEl.textContent = ''; }, 3000);
+        }
+      } catch (e) {
+        console.error('Draft save failed:', e);
+        if (showStatus) {
+          statusEl.textContent = 'Save failed';
+          setTimeout(() => { statusEl.textContent = ''; }, 3000);
+        }
+      } finally {
+        if (showStatus) saveBtn.disabled = false;
+      }
+    }
+    
+    function manualSave() {
+      saveDraft(true);
+    }
+    
+    // =====================================================
+    // SUBMIT
+    // =====================================================
+    async function submitAssessment() {
+      const answers = getAnswers();
+      const unanswered = answers.filter(a => !a || a.trim() === '').length;
+      
+      if (unanswered > 0) {
+        alert(`You must answer all questions before submitting. You have ${unanswered} unanswered question(s).`);
+        return;
+      }
+      
+      document.getElementById('submittingOverlay').classList.add('active');
+      
+      // Calculate auto-score based on answers
+      const autoScore = calculateAutoScore(answers);
+      
+      const data = {
+        action: 'submitAssessment',
+        studentId: student.studentId,
+        firstName: student.firstName,
+        lastName: student.lastName,
+        email: student.email || '',
+        teacher: student.teacher,
+        grade: CONFIG.GRADE,
+        version: CONFIG.VERSION,
+        timeElapsed: getElapsedSeconds(),
+        focusLost: focusLostCount,
+        answers: answers,
+        autoScore: autoScore
+      };
+      
+      // Retry logic with exponential backoff
+      const maxRetries = 3;
+      let lastError = null;
+      
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          console.log(`Submission attempt ${attempt}/${maxRetries}`);
+          
+          await fetch(CONFIG.WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          
+          // Also save to localStorage as backup
+          const backupKey = `submission_backup_${student.studentId}_${CONFIG.VERSION}`;
+          localStorage.setItem(backupKey, JSON.stringify({
+            ...data,
+            submittedAt: new Date().toISOString(),
+            attempt: attempt
+          }));
+          
+          // Mark as submitted - disables anti-cheat overlay
+          testSubmitted = true;
+          
+          // Stop the timer
+          if (timerInterval) clearInterval(timerInterval);
+          
+          // Remove beforeunload warning
+          window.onbeforeunload = null;
+          
+          // Show success
+          document.getElementById('submittingOverlay').classList.remove('active');
+          document.getElementById('successOverlay').classList.add('active');
+          
+          // Clear draft (but keep backup)
+          sessionStorage.removeItem('assessmentDraft');
+          
+          console.log('Submission successful on attempt', attempt);
+          return; // Success! Exit the function
+          
+        } catch (e) {
+          lastError = e;
+          console.error(`Attempt ${attempt} failed:`, e);
+          
+          if (attempt < maxRetries) {
+            // Wait before retry: 1s, 2s, 4s (exponential backoff)
+            const waitTime = Math.pow(2, attempt - 1) * 1000;
+            console.log(`Waiting ${waitTime}ms before retry...`);
+            await new Promise(resolve => setTimeout(resolve, waitTime));
+          }
+        }
+      }
+      
+      // All retries failed
+      console.error('All submission attempts failed:', lastError);
+      document.getElementById('submittingOverlay').classList.remove('active');
+      
+      // Save to localStorage so it's not lost
+      const emergencyKey = `submission_failed_${student.studentId}_${CONFIG.VERSION}`;
+      localStorage.setItem(emergencyKey, JSON.stringify({
+        ...data,
+        failedAt: new Date().toISOString(),
+        error: lastError?.message || 'Unknown error'
+      }));
+      
+      alert('There was an error submitting after multiple attempts. Your answers have been saved locally. Please tell your teacher immediately so they can help recover your submission.');
+    }
+  </script>
+</body>
+</html>
